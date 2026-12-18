@@ -1,4 +1,4 @@
-# unofficial-xcs-test-grid-generator
+# unofficial-xs-test-grid-generator
 
 - Author: [Richard McQuiston](mailto:richard.mcquiston01@gmail.com)
 - Website: https://richardmcquiston.com/
@@ -11,7 +11,7 @@
 
 ## Overview
 
-NPM package for generating a material test grid and exporting to xTool Studio format, which can be imported directly into xTool Studio.  Uses @richardmcquiston01/unofficial-xcs-writer package for exporting to xTool Studio format.
+NPM package for generating a material test grid and exporting to xTool Studio format, which can be imported directly into xTool Studio. Uses @richardmcquiston01/unofficial-xcs-writer package for exporting to xTool Studio format.
 
 - The user can choose the Machine(xTool F2, F2 Ultra UV, F2 Ultra MOPA, P2s, etc.) or leave it blank
 - They can select Laser Type(if supported the machine supports multiple types, or machine left blank).
@@ -37,7 +37,7 @@ NPM package for generating a material test grid and exporting to xTool Studio fo
 - They can also choose one of the materials(see @richardmcquiston01/unofficial-xcs-writer) or leave it blank
 - For Engrave (Vector), Score, and Cut tests, user can select a Shape(square, circle, star, or X).
 - For Bitmap Engraving, the user can upload a test image or we'll provide a test image to use.
-- They then choose the output Grid Size(eg. 100mm x 100mm), Grid Spacing, and 
+- They then choose the output Grid Size(eg. 100mm x 100mm), Grid Spacing, and
   - Laser Type will affect these options available for the axes used for testing(e.g. Frequency is only available for UV, Fiber, and MOPA lasers).
 
 - They will then specify the two axes for each grid:
