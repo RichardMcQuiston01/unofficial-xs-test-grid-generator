@@ -1,4 +1,4 @@
-# Project Title
+# unofficial-xcs-test-grid-generator
 
 - Author: [Richard McQuiston](mailto:richard.mcquiston01@gmail.com)
 - Website: https://richardmcquiston.com/
@@ -10,6 +10,8 @@
 | [Overview](#overview) | [Getting Started](#getting-started) | [Buy Me a Coffee](#buy-me-a-coffee) | [License](#license) | [Copyright](#copyright) |
 
 ## Overview
+
+NPM package for generating a material test grid and exporting to xTool Studio format, which can be imported directly into xTool Studio.  Uses @richardmcquiston01/unofficial-xcs-writer package for exporting to xTool Studio format.
 
 [Back to Top](#table-of-contents)
 
