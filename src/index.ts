@@ -15,7 +15,7 @@ export type {
   MachineCapability,
 } from './capabilities.js';
 export { layoutGrid, MIN_CELL_SIZE_MM } from './layout.js';
-export { planGrid } from './plan.js';
+export { MAX_TOTAL_CELLS, planGrid } from './plan.js';
 export { fail, ok } from './result.js';
 export type { Result } from './result.js';
 export type * from './types.js';
