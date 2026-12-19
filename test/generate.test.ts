@@ -167,18 +167,12 @@ describe('generateTestGrid', () => {
     expect(result.ok).toBe(false);
   });
 
-  it('rejects features that arrive in later milestones', () => {
+  it('rejects the third axis until it is supported', () => {
     const third = generateTestGrid({
       ...config,
       zAxis: { kind: 'pass', values: [1, 2] },
     });
     expect(third.ok === false && third.errors[0]).toContain('Third-axis');
-    const bitmap = generateTestGrid({
-      ...config,
-      processType: 'bitmapEngrave',
-      shape: undefined,
-    });
-    expect(bitmap.ok === false && bitmap.errors[0]).toContain('Bitmap');
   });
 });
 

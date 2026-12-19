@@ -94,10 +94,10 @@ Output of this milestone: `docs/writer-notes.md` plus a capability matrix
 
 ### M3: Bitmap engraving
 
-- [ ] Bundled default test image (PNG, base64, small and licensed to ship).
-- [ ] User-supplied image (PNG bytes in, `Uint8Array`); decode dimensions, scale
+- [x] Bundled default test image (PNG, base64, small and licensed to ship).
+- [x] User-supplied image (PNG bytes in, `Uint8Array`); decode dimensions, scale
       to cell size.
-- [ ] Bitmap axes: DPI and dot duration, plus the shared power/speed/pass.
+- [x] Bitmap axes: DPI and dot duration, plus the shared power/speed/pass.
 
 ### M4: Third axis and output layouts
 
