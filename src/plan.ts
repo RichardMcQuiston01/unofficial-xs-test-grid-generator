@@ -16,6 +16,9 @@ import { layoutGrid } from './layout.js';
 import { fail, ok, type Result } from './result.js';
 import type { AxisSpec, GridConfig, GridPlan } from './types.js';
 
+/** Upper bound on cells across all grids, to keep files and runs sane. */
+export const MAX_TOTAL_CELLS = 2000;
+
 const SHAPES = ['square', 'circle', 'star', 'x'];
 const OUTPUT_MODES = ['single', 'perGroup', 'perGrid'];
 
@@ -137,6 +140,15 @@ export function planGrid(config: GridConfig): Result<GridPlan> {
 
   const xValues = resolved.get('x');
   const yValues = resolved.get('y');
+  const zCount = resolved.get('z')?.length ?? 1;
+  if (xValues !== undefined && yValues !== undefined) {
+    const total = xValues.length * yValues.length * zCount;
+    if (total > MAX_TOTAL_CELLS) {
+      errors.push(
+        `The grids would have ${total} cells; the maximum is ${MAX_TOTAL_CELLS}. Use fewer values on one or more axes.`
+      );
+    }
+  }
   if (errors.length > 0 || xValues === undefined || yValues === undefined) {
     return fail(errors);
   }

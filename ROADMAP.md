@@ -101,11 +101,11 @@ Output of this milestone: `docs/writer-notes.md` plus a capability matrix
 
 ### M4: Third axis and output layouts
 
-- [ ] Third axis: one two-axis grid per third-axis value.
-- [ ] Output modes: one canvas for everything, one canvas per third-axis group,
+- [x] Third axis: one two-axis grid per third-axis value.
+- [x] Output modes: one canvas for everything, one canvas per third-axis group,
       one canvas per grid (`.addCanvas()`).
-- [ ] Group titles/labels showing the third-axis value.
-- [ ] Tests for each mode and canvas count.
+- [x] Group titles/labels showing the third-axis value.
+- [x] Tests for each mode and canvas count.
 
 ### M5: Polish and API stability
 

@@ -76,7 +76,7 @@ npm install @richardmcquiston01/unofficial-xs-test-grid-generator
 
 Call `generateTestGrid(config)`. It returns `{ ok: true, value }` or `{ ok: false, errors }`. Always check `ok`. On success, `value.bytes` is the `.xs` file, and `value.warnings` lists settings you should check in xTool Studio before running a job.
 
-Supported today: vector engrave, score, cut, and bitmap engrave grids with two axes. A third axis is planned (see [ROADMAP.md](./ROADMAP.md)).
+Supported today: vector engrave, score, cut, and bitmap engrave grids with two axes and an optional third axis.
 
 For bitmap engrave, set `processType: 'bitmapEngrave'`. Pass your own PNG as `image` (a `Uint8Array`, up to 5 MB), or leave it out to use the built-in test image. Each cell embeds its own copy of the image.
 
@@ -108,6 +108,18 @@ if (result.ok) {
 ```
 
 The grid size is the area covered by the cells. Axis labels are placed outside it.
+
+#### Third axis and output modes
+
+Add `zAxis` to make one grid for each third-axis value (for example, three frequencies give three grids). Each grid is titled with its value. Set `outputMode` to choose the layout:
+
+| `outputMode`       | Result                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `single` (default) | All grids on one canvas, stacked top to bottom                                          |
+| `perGroup`         | One canvas per third-axis value                                                         |
+| `perGrid`          | One canvas per grid (the same as `perGroup`, because each third-axis value is one grid) |
+
+Without `zAxis`, every mode gives one canvas. The result reports `canvasCount`. Across all grids the limit is 2000 cells.
 
 [Back to Top](#table-of-contents)
 

@@ -166,14 +166,6 @@ describe('generateTestGrid', () => {
     const result = generateTestGrid({ ...config, machine: 'Nope' });
     expect(result.ok).toBe(false);
   });
-
-  it('rejects the third axis until it is supported', () => {
-    const third = generateTestGrid({
-      ...config,
-      zAxis: { kind: 'pass', values: [1, 2] },
-    });
-    expect(third.ok === false && third.errors[0]).toContain('Third-axis');
-  });
 });
 
 describe('shapePath', () => {
