@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { layoutGrid } from '../src/index.js';
+import { layoutGrid, errorMessages } from '../src/index.js';
 
 const base = { gridWidthMm: 100, gridHeightMm: 50, spacingMm: 5 };
 
@@ -11,7 +11,7 @@ describe('layoutGrid', () => {
       xValues: [1, 2, 3],
       yValues: [10, 20],
     });
-    if (!result.ok) throw new Error(result.errors.join('; '));
+    if (!result.ok) throw new Error(errorMessages(result.errors));
     const { columns, rows, cellWidthMm, cellHeightMm, cells } = result.value;
     expect([columns, rows]).toEqual([3, 2]);
     expect(cellWidthMm).toBeCloseTo(30);
@@ -52,8 +52,8 @@ describe('layoutGrid', () => {
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.errors[0]).toContain('5 columns');
-      expect(result.errors[0]).toContain('Increase the width');
+      expect(result.errors[0]?.message).toContain('5 columns');
+      expect(result.errors[0]?.message).toContain('Increase the width');
     }
   });
 

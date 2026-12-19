@@ -1,6 +1,6 @@
 import { zlibSync } from 'fflate';
 
-import { fail, ok, type Result } from './result.js';
+import { fail, gridError, ok, type Result } from './result.js';
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -16,7 +16,11 @@ export interface PngSize {
 export function readPngSize(bytes: Uint8Array): Result<PngSize> {
   if (bytes.length > MAX_IMAGE_BYTES) {
     return fail([
-      `Image is ${(bytes.length / 1024 / 1024).toFixed(1)} MB; the maximum is ${MAX_IMAGE_BYTES / 1024 / 1024} MB because every grid cell embeds a copy. Use a smaller image.`,
+      gridError(
+        'invalid_image',
+        `Image is ${(bytes.length / 1024 / 1024).toFixed(1)} MB; the maximum is ${MAX_IMAGE_BYTES / 1024 / 1024} MB because every grid cell embeds a copy. Use a smaller image.`,
+        'image'
+      ),
     ]);
   }
   const hasSignature =
@@ -26,14 +30,20 @@ export function readPngSize(bytes: Uint8Array): Result<PngSize> {
     hasSignature && String.fromCharCode(...bytes.subarray(12, 16)) === 'IHDR';
   if (!hasIhdr) {
     return fail([
-      'Image is not a PNG file. Convert it to PNG (other formats are not supported).',
+      gridError(
+        'invalid_image',
+        'Image is not a PNG file. Convert it to PNG (other formats are not supported).',
+        'image'
+      ),
     ]);
   }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const widthPx = view.getUint32(16);
   const heightPx = view.getUint32(20);
   if (widthPx === 0 || heightPx === 0) {
-    return fail(['Image has a zero width or height.']);
+    return fail([
+      gridError('invalid_image', 'Image has a zero width or height.', 'image'),
+    ]);
   }
   return ok({ widthPx, heightPx });
 }
