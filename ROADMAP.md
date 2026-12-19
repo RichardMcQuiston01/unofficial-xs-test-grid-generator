@@ -81,13 +81,13 @@ Output of this milestone: `docs/writer-notes.md` plus a capability matrix
 
 ### M2: Single-grid export (MVP, release 0.1.0)
 
-- [ ] Shapes as SVG paths: square, circle, star, X.
-- [ ] Vector engrave, score, and cut grids via `addPath` with per-cell
+- [x] Shapes as SVG paths: square, circle, star, X.
+- [x] Vector engrave, score, and cut grids via `addPath` with per-cell
       `processing` values for the two chosen axes.
-- [ ] Axis labels via `addText` (power/speed values along edges).
-- [ ] Machine and laser module selection; optional material.
-- [ ] `generateTestGrid(config): Result<Uint8Array>` returning `.xs` bytes.
-- [ ] Golden-file tests: decode the `.xs` (via the writer) and assert on
+- [x] Axis labels via `addText` (power/speed values along edges).
+- [x] Machine and laser module selection; optional material.
+- [x] `generateTestGrid(config): Result<Uint8Array>` returning `.xs` bytes.
+- [x] Golden-file tests: decode the `.xs` (via the writer) and assert on
       object counts, geometry, and processing profiles.
 - [ ] Manual check: import an example into xTool Studio and record results in
       `docs/verification.md`.

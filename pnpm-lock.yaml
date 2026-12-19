@@ -21,6 +21,9 @@ importers:
       eslint:
         specifier: ^10.17.0
         version: 10.17.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
