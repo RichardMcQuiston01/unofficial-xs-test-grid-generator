@@ -14,17 +14,17 @@ material test grids and exports them as xTool Studio `.xs` files. Export uses
 
 ## What the writer gives us (and what it does not)
 
-| Need | Writer support |
-| --- | --- |
-| Machines | `createXCS(name)`: P2S, P3, S1, M2, M1 Ultra, F1, F1 Lite, F1 Ultra, F2, F2 Ultra, F2 Ultra (Single), F2 Ultra UV, X1, MetalFab |
-| X1 laser module | `createXCS('X1', { laserModule })`: `Fiber 30W`, `MOPA 60W`, `UV 5W` |
-| Materials | `.setMaterial(name, thickness?)`: 11 named materials, `.xs` only. Label only, no recommended settings |
-| Per-object settings | `processing: { processingType, values }` on `addPath` / `addText` / `addBitmap`, `.xs` only |
-| Multiple canvases | `.addCanvas()` |
-| Shapes | `.addPath(svgPath, x, y, w, h, opts)` (we generate square, circle, star, X paths) |
-| Bitmap | `.addBitmap(pngBase64, x, y, wMm, hMm, wPx, hPx, opts)` |
-| Labels | `.addText()` with a glyph `layout` from `layoutGlyphText` |
-| Validation | None. The writer does not check processing values |
+| Need                | Writer support                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Machines            | `createXCS(name)`: P2S, P3, S1, M2, M1 Ultra, F1, F1 Lite, F1 Ultra, F2, F2 Ultra, F2 Ultra (Single), F2 Ultra UV, X1, MetalFab |
+| X1 laser module     | `createXCS('X1', { laserModule })`: `Fiber 30W`, `MOPA 60W`, `UV 5W`                                                            |
+| Materials           | `.setMaterial(name, thickness?)`: 11 named materials, `.xs` only. Label only, no recommended settings                           |
+| Per-object settings | `processing: { processingType, values }` on `addPath` / `addText` / `addBitmap`, `.xs` only                                     |
+| Multiple canvases   | `.addCanvas()`                                                                                                                  |
+| Shapes              | `.addPath(svgPath, x, y, w, h, opts)` (we generate square, circle, star, X paths)                                               |
+| Bitmap              | `.addBitmap(pngBase64, x, y, wMm, hMm, wPx, hPx, opts)`                                                                         |
+| Labels              | `.addText()` with a glyph `layout` from `layoutGlyphText`                                                                       |
+| Validation          | None. The writer does not check processing values                                                                               |
 
 ### Gaps to resolve early (Milestone 0)
 
@@ -54,30 +54,30 @@ Output of this milestone: `docs/writer-notes.md` plus a capability matrix
 
 ### M0: Foundation and research
 
-- [ ] Resolve the gaps above and write `docs/writer-notes.md`.
-- [ ] `package.json`: name, `type: module`, `exports` (ESM + CJS + types),
+- [x] Resolve the gaps above and write `docs/writer-notes.md`.
+- [x] `package.json`: name, `type: module`, `exports` (ESM + CJS + types),
       `files`, `publishConfig.access: public`, `engines.node >=19`.
-- [ ] Toolchain: TypeScript (strict), tsup, vitest, Prettier (config exists),
+- [x] Toolchain: TypeScript (strict), tsup, vitest, Prettier (config exists),
       ESLint. Dependency on the writer as a normal `dependency`.
-- [ ] CI (`.github/workflows/ci.yml`): typecheck, lint, test, build on PRs to
+- [x] CI (`.github/workflows/ci.yml`): typecheck, lint, test, build on PRs to
       `dev` and `main`.
-- [ ] Fix `.github/rulesets/*.json`: they still point at `html-to-lvgl` and its
+- [x] Fix `.github/rulesets/*.json`: they still point at `html-to-lvgl` and its
       status-check names. Update source and required checks to this repo.
-- [ ] Rewrite `ROADMAP`/`CHANGELOG` conventions (Keep a Changelog, SemVer).
+- [x] Set up `CHANGELOG` conventions (Keep a Changelog, SemVer).
 
 ### M1: Core model and grid math
 
-- [ ] Types: `GridConfig`, `Axis`, `AxisKind`, `ProcessType`, `Shape`,
+- [x] Types: `GridConfig`, `Axis`, `AxisKind`, `ProcessType`, `Shape`,
       `OutputMode`, `GridResult`.
-- [ ] Capability matrix lookup: which axes and lasers a machine/process allows
+- [x] Capability matrix lookup: which axes and lasers a machine/process allows
       (e.g. frequency only for UV, Fiber, MOPA; lines per cm for vector engrave
       only; dot duration and DPI for bitmap only).
-- [ ] Config validation returning `{ ok: true, value } | { ok: false, errors }`
+- [x] Config validation returning `{ ok: true, value } | { ok: false, errors }`
       with descriptive messages (no throwing for user input).
-- [ ] Axis value generation from `{ start, end, steps }` or an explicit list.
-- [ ] Cell layout: grid size (mm), spacing, cell size, row/column labels,
+- [x] Axis value generation from `{ start, end, steps }` or an explicit list.
+- [x] Cell layout: grid size (mm), spacing, cell size, row/column labels,
       overflow detection ("grid too small for N x M cells").
-- [ ] Unit tests for all of the above.
+- [x] Unit tests for all of the above.
 
 ### M2: Single-grid export (MVP, release 0.1.0)
 

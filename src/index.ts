@@ -1,3 +1,21 @@
-/** Placeholder entry point; the public API lands in M1/M2. */
-export const packageName =
-  '@richardmcquiston01/unofficial-xs-test-grid-generator';
+export { axisValues, MAX_AXIS_VALUES } from './axis.js';
+export {
+  allowedAxes,
+  AXIS_DEFINITIONS,
+  findLaser,
+  findMachine,
+  FREQUENCY_LASER_KINDS,
+  MACHINE_CAPABILITIES,
+  PROCESS_AXES,
+} from './capabilities.js';
+export type {
+  AxisDefinition,
+  LaserCapability,
+  LaserKind,
+  MachineCapability,
+} from './capabilities.js';
+export { layoutGrid, MIN_CELL_SIZE_MM } from './layout.js';
+export { planGrid } from './plan.js';
+export { fail, ok } from './result.js';
+export type { Result } from './result.js';
+export type * from './types.js';
