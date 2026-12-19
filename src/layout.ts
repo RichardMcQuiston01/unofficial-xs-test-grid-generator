@@ -1,4 +1,4 @@
-import { fail, ok, type Result } from './result.js';
+import { fail, gridError, ok, type GridError, type Result } from './result.js';
 import type { Cell, GridLayout } from './types.js';
 
 /** Smallest cell edge the layout accepts, in millimetres. */
@@ -18,16 +18,34 @@ export interface LayoutInput {
  */
 export function layoutGrid(input: LayoutInput): Result<GridLayout> {
   const { gridWidthMm, gridHeightMm, spacingMm, xValues, yValues } = input;
-  const errors: string[] = [];
+  const errors: GridError[] = [];
 
   if (!Number.isFinite(gridWidthMm) || gridWidthMm <= 0) {
-    errors.push(`Grid width must be greater than 0 mm (got ${gridWidthMm}).`);
+    errors.push(
+      gridError(
+        'invalid_grid_size',
+        `Grid width must be greater than 0 mm (got ${gridWidthMm}).`,
+        'gridWidthMm'
+      )
+    );
   }
   if (!Number.isFinite(gridHeightMm) || gridHeightMm <= 0) {
-    errors.push(`Grid height must be greater than 0 mm (got ${gridHeightMm}).`);
+    errors.push(
+      gridError(
+        'invalid_grid_size',
+        `Grid height must be greater than 0 mm (got ${gridHeightMm}).`,
+        'gridHeightMm'
+      )
+    );
   }
   if (!Number.isFinite(spacingMm) || spacingMm < 0) {
-    errors.push(`Grid spacing must be 0 mm or more (got ${spacingMm}).`);
+    errors.push(
+      gridError(
+        'invalid_spacing',
+        `Grid spacing must be 0 mm or more (got ${spacingMm}).`,
+        'spacingMm'
+      )
+    );
   }
   if (errors.length > 0) return fail(errors);
 
@@ -38,12 +56,20 @@ export function layoutGrid(input: LayoutInput): Result<GridLayout> {
 
   if (cellWidthMm < MIN_CELL_SIZE_MM) {
     errors.push(
-      `${columns} columns with ${spacingMm} mm spacing leave ${cellWidthMm.toFixed(2)} mm per cell in a ${gridWidthMm} mm wide grid; cells must be at least ${MIN_CELL_SIZE_MM} mm. Increase the width, reduce spacing, or use fewer x values.`
+      gridError(
+        'layout_overflow',
+        `${columns} columns with ${spacingMm} mm spacing leave ${cellWidthMm.toFixed(2)} mm per cell in a ${gridWidthMm} mm wide grid; cells must be at least ${MIN_CELL_SIZE_MM} mm. Increase the width, reduce spacing, or use fewer x values.`,
+        'gridWidthMm'
+      )
     );
   }
   if (cellHeightMm < MIN_CELL_SIZE_MM) {
     errors.push(
-      `${rows} rows with ${spacingMm} mm spacing leave ${cellHeightMm.toFixed(2)} mm per cell in a ${gridHeightMm} mm tall grid; cells must be at least ${MIN_CELL_SIZE_MM} mm. Increase the height, reduce spacing, or use fewer y values.`
+      gridError(
+        'layout_overflow',
+        `${rows} rows with ${spacingMm} mm spacing leave ${cellHeightMm.toFixed(2)} mm per cell in a ${gridHeightMm} mm tall grid; cells must be at least ${MIN_CELL_SIZE_MM} mm. Increase the height, reduce spacing, or use fewer y values.`,
+        'gridHeightMm'
+      )
     );
   }
   if (errors.length > 0) return fail(errors);

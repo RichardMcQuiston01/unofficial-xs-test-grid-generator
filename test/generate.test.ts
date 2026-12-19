@@ -1,7 +1,12 @@
 import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 
-import { generateTestGrid, shapePath, type GridConfig } from '../src/index.js';
+import {
+  generateTestGrid,
+  shapePath,
+  type GridConfig,
+  errorMessages,
+} from '../src/index.js';
 
 const config: GridConfig = {
   processType: 'cut',
@@ -30,7 +35,7 @@ interface Profile {
 
 function generate(input: GridConfig) {
   const result = generateTestGrid(input);
-  if (!result.ok) throw new Error(result.errors.join('; '));
+  if (!result.ok) throw new Error(errorMessages(result.errors));
   const files = unzipSync(result.value.bytes);
   const read = (path: string) => JSON.parse(strFromU8(files[path]!));
   const displayPath = Object.keys(files).find((name) =>

@@ -109,14 +109,21 @@ Output of this milestone: `docs/writer-notes.md` plus a capability matrix
 
 ### M5: Polish and API stability
 
-- [ ] Presets per machine/material (starting ranges, clearly marked as
-      starting points, not recommendations).
-- [ ] Warnings channel (non-fatal): power over machine max, huge cell counts.
-- [ ] Public API review, `API.md`, typed errors, tree-shakeable exports.
-- [ ] README: fill Getting Started (prerequisites, install, usage, examples),
-      add disclaimer that the project is unofficial and the xTool trademark
-      notice (mirror the writer README).
-- [ ] Release 1.0.0 when the API is stable and verified on real hardware.
+- [x] Presets: generic power and pass ranges only (`AXIS_PRESETS`). Per-machine
+      and per-material presets are deliberately not included: there is no
+      verified data, and invented laser settings would be unsafe. Revisit
+      when verified values or user-supplied preset files exist.
+- [x] Warnings channel (non-fatal): huge cell counts and small cells. "Power
+      over machine max" does not apply: power is a percent and out-of-range
+      values are errors.
+- [x] Public API review: `API.md`, typed errors (`GridError` with a code),
+      tree-shakeable exports (`sideEffects: false`).
+- [x] README: Getting Started filled in, disclaimer, trademark notice and
+      known limitations.
+- [ ] Verify on real xTool Studio and hardware: fill `docs/verification.md`
+      and replace every unverified key in `docs/writer-notes.md`.
+- [ ] Release 1.0.0 when the API is stable and verified on real hardware
+      (tag on `main`; see Release process).
 
 ### M6: Web UI (optional)
 

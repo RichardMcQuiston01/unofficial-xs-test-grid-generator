@@ -5,6 +5,7 @@ import {
   generateTestGrid,
   MAX_TOTAL_CELLS,
   type GridConfig,
+  errorMessages,
 } from '../src/index.js';
 
 const base: GridConfig = {
@@ -29,7 +30,7 @@ interface Display {
 
 function generate(input: GridConfig) {
   const result = generateTestGrid(input);
-  if (!result.ok) throw new Error(result.errors.join('; '));
+  if (!result.ok) throw new Error(errorMessages(result.errors));
   const files = unzipSync(result.value.bytes);
   const canvases = Object.keys(files)
     .filter((name) => name.endsWith('displays-0.json'))
@@ -156,7 +157,7 @@ describe('third axis', () => {
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.errors.join(' ')).toContain(
+      expect(errorMessages(result.errors)).toContain(
         `the maximum is ${MAX_TOTAL_CELLS}`
       );
     }

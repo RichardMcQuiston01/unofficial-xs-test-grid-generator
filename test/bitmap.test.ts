@@ -8,6 +8,7 @@ import {
   planGrid,
   readPngSize,
   type GridConfig,
+  errorMessages,
 } from '../src/index.js';
 
 const bitmapConfig: GridConfig = {
@@ -31,7 +32,7 @@ interface Display {
 
 function generate(input: GridConfig) {
   const result = generateTestGrid(input);
-  if (!result.ok) throw new Error(result.errors.join('; '));
+  if (!result.ok) throw new Error(errorMessages(result.errors));
   const files = unzipSync(result.value.bytes);
   const read = (path: string) => JSON.parse(strFromU8(files[path]!));
   const displayPath = Object.keys(files).find((name) =>
@@ -138,14 +139,14 @@ describe('bitmap engrave grids', () => {
       yAxis: { kind: 'speed', values: [5] },
       image,
     });
-    expect(vector.ok === false && vector.errors[0]).toContain(
+    expect(vector.ok === false && vector.errors[0]?.message).toContain(
       'bitmap engrave only'
     );
     const bad = generateTestGrid({
       ...bitmapConfig,
       image: new Uint8Array([1, 2, 3]),
     });
-    expect(bad.ok === false && bad.errors[0]).toContain('not a PNG');
+    expect(bad.ok === false && bad.errors[0]?.message).toContain('not a PNG');
   });
 
   it('accepts dot duration and frequency axes on a UV laser', () => {
