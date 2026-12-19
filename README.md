@@ -64,11 +64,48 @@ NPM package for generating a material test grid and exporting to xTool Studio fo
 
 ### Prerequisites
 
+- Node.js 19 or newer, or a current web browser.
+
 ### Installation
+
+```bash
+npm install @richardmcquiston01/unofficial-xs-test-grid-generator
+```
 
 ### Usage
 
+Call `generateTestGrid(config)`. It returns `{ ok: true, value }` or `{ ok: false, errors }`. Always check `ok`. On success, `value.bytes` is the `.xs` file, and `value.warnings` lists settings you should check in xTool Studio before running a job.
+
+Supported today: vector engrave, score, and cut grids with two axes. Bitmap engraving and a third axis are planned (see [ROADMAP.md](./ROADMAP.md)).
+
+The generated values are test ranges that you choose. They are not recommended settings. Check every value in xTool Studio before you run a job.
+
 ### Examples
+
+```ts
+import { generateTestGrid } from '@richardmcquiston01/unofficial-xs-test-grid-generator';
+
+const result = generateTestGrid({
+  machine: 'X1',
+  laser: 'Fiber 30W',
+  processType: 'cut',
+  shape: 'square',
+  gridWidthMm: 100,
+  gridHeightMm: 100,
+  spacingMm: 5,
+  xAxis: { kind: 'power', start: 20, end: 100, steps: 5 },
+  yAxis: { kind: 'speed', values: [5, 10, 15, 20] },
+});
+
+if (result.ok) {
+  // Save result.value.bytes as test-grid.xs, then open it in xTool Studio.
+  console.log(result.value.warnings);
+} else {
+  console.error(result.errors);
+}
+```
+
+The grid size is the area covered by the cells. Axis labels are placed outside it.
 
 [Back to Top](#table-of-contents)
 

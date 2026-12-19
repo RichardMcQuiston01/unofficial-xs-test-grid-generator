@@ -19,3 +19,6 @@ export { planGrid } from './plan.js';
 export { fail, ok } from './result.js';
 export type { Result } from './result.js';
 export type * from './types.js';
+export { generateTestGrid } from './generate.js';
+export type { GeneratedGrid } from './generate.js';
+export { shapePath } from './shapes.js';
