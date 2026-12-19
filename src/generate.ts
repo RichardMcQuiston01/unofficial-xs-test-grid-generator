@@ -6,6 +6,7 @@ import {
 } from '@richardmcquiston01/unofficial-xcs-writer';
 
 import { AXIS_DEFINITIONS, findLaser, findMachine } from './capabilities.js';
+import { createDefaultTestImage, readPngSize, toBase64 } from './image.js';
 import { planGrid } from './plan.js';
 import {
   PROCESS_MAPPINGS,
@@ -23,6 +24,8 @@ const LABEL_SIZE_MM = 3;
 const TITLE_SIZE_MM = 3.5;
 /** Shapes use this share of the smaller cell edge, leaving a gap. */
 const SHAPE_FILL_RATIO = 0.9;
+/** Warn when embedded image copies add up to more than this. */
+const MAX_EMBEDDED_MB = 25;
 
 export interface GeneratedGrid {
   /** `.xs` file bytes, ready to open in xTool Studio. */
@@ -50,12 +53,6 @@ export function generateTestGrid(config: GridConfig): Result<GeneratedGrid> {
       'Third-axis grids are not supported yet. Remove zAxis to generate a single grid.',
     ]);
   }
-  if (config.processType === 'bitmapEngrave') {
-    return fail([
-      'Bitmap engrave grids are not supported yet. Use vectorEngrave, score or cut.',
-    ]);
-  }
-
   try {
     return ok(buildGrid(plan));
   } catch (error) {
@@ -156,27 +153,73 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     false
   );
 
-  layout.cells.forEach((cell) => {
-    const cellLeft = originX + cell.xMm;
-    const cellTop = originY + cell.yMm;
-    generator.addPath(
-      path,
-      cellLeft + (layout.cellWidthMm - shapeSize) / 2,
-      cellTop + (layout.cellHeightMm - shapeSize) / 2,
-      shapeSize,
-      shapeSize,
-      {
-        isFill: mapping.isFill,
-        processing: {
-          processingType: mapping.processingType,
-          values: {
-            [VALUE_KEYS[xKind].key]: cell.xValue,
-            [VALUE_KEYS[yKind].key]: cell.yValue,
+  if (config.processType === 'bitmapEngrave') {
+    const png = config.image ?? createDefaultTestImage();
+    const size = readPngSize(png);
+    if (!size.ok) throw new Error(size.errors.join(' '));
+    const { widthPx, heightPx } = size.value;
+    const base64 = toBase64(png);
+    const scale =
+      (Math.min(layout.cellWidthMm, layout.cellHeightMm) * SHAPE_FILL_RATIO) /
+      Math.max(widthPx, heightPx);
+    const widthMm = widthPx * scale;
+    const heightMm = heightPx * scale;
+
+    layout.cells.forEach((cell) => {
+      generator.addBitmap(
+        base64,
+        originX + cell.xMm + (layout.cellWidthMm - widthMm) / 2,
+        originY + cell.yMm + (layout.cellHeightMm - heightMm) / 2,
+        widthMm,
+        heightMm,
+        widthPx,
+        heightPx,
+        {
+          processing: {
+            processingType: mapping.processingType,
+            values: {
+              [VALUE_KEYS[xKind].key]: cell.xValue,
+              [VALUE_KEYS[yKind].key]: cell.yValue,
+            },
           },
-        },
-      }
-    );
-  });
+        }
+      );
+    });
+
+    const totalMb = (png.length * layout.cells.length) / 1024 / 1024;
+    if (totalMb > MAX_EMBEDDED_MB) {
+      warnings.push(
+        `The image is embedded once per cell (about ${totalMb.toFixed(0)} MB in total); xTool Studio may open the file slowly. Use a smaller image or fewer cells.`
+      );
+    }
+    if (xKind === 'dpi' || yKind === 'dpi') {
+      warnings.push(
+        'The DPI axis sets a processing value only; the image pixels are not resampled. Check the result in xTool Studio.'
+      );
+    }
+  } else {
+    layout.cells.forEach((cell) => {
+      const cellLeft = originX + cell.xMm;
+      const cellTop = originY + cell.yMm;
+      generator.addPath(
+        path,
+        cellLeft + (layout.cellWidthMm - shapeSize) / 2,
+        cellTop + (layout.cellHeightMm - shapeSize) / 2,
+        shapeSize,
+        shapeSize,
+        {
+          isFill: mapping.isFill,
+          processing: {
+            processingType: mapping.processingType,
+            values: {
+              [VALUE_KEYS[xKind].key]: cell.xValue,
+              [VALUE_KEYS[yKind].key]: cell.yValue,
+            },
+          },
+        }
+      );
+    });
+  }
 
   plan.xValues.forEach((value, column) => {
     addLabel(

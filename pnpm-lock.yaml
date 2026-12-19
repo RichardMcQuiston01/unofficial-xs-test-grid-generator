@@ -11,6 +11,9 @@ importers:
       '@richardmcquiston01/unofficial-xcs-writer':
         specifier: ^0.11.0
         version: 0.11.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -21,9 +24,6 @@ importers:
       eslint:
         specifier: ^10.17.0
         version: 10.17.0
-      fflate:
-        specifier: ^0.8.4
-        version: 0.8.4
       prettier:
         specifier: ^3.10.3
         version: 3.10.3

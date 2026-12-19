@@ -22,3 +22,8 @@ export type * from './types.js';
 export { generateTestGrid } from './generate.js';
 export type { GeneratedGrid } from './generate.js';
 export { shapePath } from './shapes.js';
+export {
+  createDefaultTestImage,
+  MAX_IMAGE_BYTES,
+  readPngSize,
+} from './image.js';

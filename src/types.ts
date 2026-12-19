@@ -61,6 +61,11 @@ export interface GridConfig {
   readonly zAxis?: AxisSpec;
   /** Defaults to `single`. */
   readonly outputMode?: OutputMode;
+  /**
+   * PNG file bytes for bitmap engrave. Leave out to use the built-in test
+   * image. Each cell embeds its own copy.
+   */
+  readonly image?: Uint8Array;
 }
 
 export interface GridConfigNormalized extends GridConfig {

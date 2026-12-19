@@ -11,6 +11,7 @@ import {
   PROCESSES_WITH_SHAPE,
   type LaserKind,
 } from './capabilities.js';
+import { readPngSize } from './image.js';
 import { layoutGrid } from './layout.js';
 import { fail, ok, type Result } from './result.js';
 import type { AxisSpec, GridConfig, GridPlan } from './types.js';
@@ -44,6 +45,16 @@ export function planGrid(config: GridConfig): Result<GridPlan> {
     errors.push(
       'Shape applies to vector engrave, score and cut only; leave it out for bitmap engrave.'
     );
+  }
+  if (config.image !== undefined) {
+    if (config.processType !== 'bitmapEngrave') {
+      errors.push(
+        'Image applies to bitmap engrave only; leave it out for other processes.'
+      );
+    } else {
+      const size = readPngSize(config.image);
+      if (!size.ok) errors.push(...size.errors);
+    }
   }
   const processSupported = config.processType in PROCESS_AXES;
   if (!processSupported) {
