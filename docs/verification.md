@@ -10,6 +10,7 @@ the file or reads the settings as intended.
 | 2026-12-20 | M5 branch      | F2 Ultra UV     | `score-pass-frequency` (score, circle, pass x frequency)                          | Opens; each circle is Score; pass values correct (1, 2, 3); frequency 60 correct, but 30 showed as 40 (see below). Power and speed were not set, so Studio showed its defaults (1 %, 20 mm/s). Labels on the canvas edge (fixed afterwards). |
 |            |                |                 | `bitmap-third-axis` (bitmap, power x dot duration, DPI as third axis)             | Re-run with the resources fix: 2 canvases ("Canvas1", "DPI 508"); images show on both; labels inside the canvas; Image > Engrave, Grayscale bitmap mode, power range 1-20 and DPI 508 correct. Dot duration 10 showed as 150 (see Open).     |
 | 2026-12-20 | dev (after #9) | P2S             | `p2s-bitmap-lines` (bitmap, power x lines per cm, speed and label settings fixed) | Opens; labels are Score with the label settings; images are Jarvis with the right power and lines per cm in every cell; speed 300 on all cells.                                                                                              |
+| 2026-12-20 | dev (after #9) | P2S             | `p2s-engrave-power-speed` (vector engrave, power x speed, labels Score)           | Opens and works; the 700 mm/s row clamps to 600, the P2S maximum, as the library's warning says.                                                                                                                                             |
 
 ## Confirmed
 
@@ -35,7 +36,7 @@ the file or reads the settings as intended.
   minimum. Confirm by typing 30 into Studio's frequency field.
 - An orange "Modify parameters" warning appeared on the first settings entry.
   Cause not yet known. It may be because power was not set.
-- Not yet checked: the other P2S samples, the F2 Ultra UV label and fixed-setting samples, and the laser for machines other than the UV one.
+- Not yet checked: the F2 Ultra UV label and fixed-setting samples, and the laser for machines other than the UV one.
 - The Studio version used was not recorded; add it to new rows.
 
 - Frequency on the F2 Ultra UV: Studio's field accepts 40-150 kHz, so a 30 kHz value shows as 40. The library now warns about values outside that range.
