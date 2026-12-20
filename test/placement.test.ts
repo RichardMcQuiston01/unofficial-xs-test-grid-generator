@@ -77,7 +77,7 @@ describe('laser warnings', () => {
   });
 });
 
-describe('frequency range warning', () => {
+describe('out-of-range value warnings', () => {
   it('warns when frequency is outside the F2 Ultra UV range', () => {
     const result = generateTestGrid({
       machine: 'F2 Ultra UV',
@@ -94,6 +94,46 @@ describe('frequency range warning', () => {
     if (!result.ok) return;
     expect(result.value.warnings.join('\n')).toContain(
       'Frequency values 30, 200 kHz are outside 40-150 kHz'
+    );
+  });
+});
+
+describe('dot duration range warning', () => {
+  it('warns when dot duration is outside 150-3000 us on the F2 Ultra UV', () => {
+    const result = generateTestGrid({
+      machine: 'F2 Ultra UV',
+      laser: 'UV',
+      processType: 'bitmapEngrave',
+      gridWidthMm: 60,
+      gridHeightMm: 40,
+      spacingMm: 4,
+      xAxis: { kind: 'power', values: [20, 40] },
+      yAxis: { kind: 'dotDuration', values: [10, 150, 4000] },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.warnings.join('\n')).toContain(
+      'Dot duration values 10, 4000 us are outside 150-3000 us'
+    );
+  });
+});
+
+describe('dpi range warning', () => {
+  it('warns when DPI is outside 1-2000 on the F2 Ultra UV', () => {
+    const result = generateTestGrid({
+      machine: 'F2 Ultra UV',
+      laser: 'UV',
+      processType: 'bitmapEngrave',
+      gridWidthMm: 60,
+      gridHeightMm: 40,
+      spacingMm: 4,
+      xAxis: { kind: 'power', values: [20, 40] },
+      yAxis: { kind: 'dpi', values: [254, 2500] },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.warnings.join('\n')).toContain(
+      'DPI values 2500 are outside 1-2000'
     );
   });
 });

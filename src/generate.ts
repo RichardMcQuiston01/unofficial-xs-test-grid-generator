@@ -100,7 +100,7 @@ function collectWarnings(plan: GridPlan): string[] {
       );
     }
   }
-  warnFrequencyRange(plan, warnings);
+  warnOutOfRangeValues(plan, warnings);
   const unvaried = ['power', 'speed'].filter(
     (kind) => !kinds.includes(kind as AxisKind)
   );
@@ -136,28 +136,37 @@ function addBitmapSettings(
   }
 }
 
-function warnFrequencyRange(plan: GridPlan, warnings: string[]): void {
+function warnOutOfRangeValues(plan: GridPlan, warnings: string[]): void {
   const { config } = plan;
   if (config.machine === undefined || config.laser === undefined) return;
-  const range = findLaser(
+  const ranges = findLaser(
     findMachine(config.machine)!,
     config.laser
-  )?.frequencyKhz;
-  if (range === undefined) return;
-  const values: number[] = [];
-  if (config.xAxis.kind === 'frequency') values.push(...plan.xValues);
-  if (config.yAxis.kind === 'frequency') values.push(...plan.yValues);
-  if (config.zAxis?.kind === 'frequency') {
-    for (const group of plan.groups) {
-      if (group.zValue !== undefined) values.push(group.zValue);
-    }
+  )?.axisRanges;
+  if (ranges === undefined) return;
+  const axes: Array<[AxisKind, readonly number[]]> = [
+    [config.xAxis.kind, plan.xValues],
+    [config.yAxis.kind, plan.yValues],
+  ];
+  if (config.zAxis !== undefined) {
+    axes.push([
+      config.zAxis.kind,
+      plan.groups.flatMap((group) =>
+        group.zValue === undefined ? [] : [group.zValue]
+      ),
+    ]);
   }
-  const outside = values.filter(
-    (value) => value < range.min || value > range.max
-  );
-  if (outside.length > 0) {
+  for (const [kind, values] of axes) {
+    const range = ranges[kind];
+    if (range === undefined) continue;
+    const outside = values.filter(
+      (value) => value < range.min || value > range.max
+    );
+    if (outside.length === 0) continue;
+    const { label, unit } = AXIS_DEFINITIONS[kind];
+    const unitText = unit === '' ? '' : ` ${unit}`;
     warnings.push(
-      `Frequency values ${outside.join(', ')} kHz are outside ${range.min}-${range.max} kHz, which xTool Studio allows for the ${config.laser} laser on ${config.machine}; Studio changes them to the nearest limit.`
+      `${label} values ${outside.join(', ')}${unitText} are outside ${range.min}-${range.max}${unitText}, which xTool Studio allows for the ${config.laser} laser on ${config.machine}; Studio changes them to the nearest limit.`
     );
   }
 }

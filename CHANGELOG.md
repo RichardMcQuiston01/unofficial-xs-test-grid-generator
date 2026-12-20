@@ -13,7 +13,7 @@ All notable changes are listed here. The format follows
 ### Added
 
 - `bitmapMode` option (`grayscale` or `jarvis`) and the bitmap settings Studio stores (`bitmapScanMode`, `bitmapEngraveMode`, `powerMinMaxRange`).
-- Warning when a frequency value is outside the range xTool Studio accepts (40-150 kHz on the F2 Ultra UV).
+- Warning when a frequency (40-150 kHz) dot duration (150-3000 us) or DPI (1-2000) value is outside the range xTool Studio accepts on the F2 Ultra UV.
 - Project scaffold: TypeScript, tsup (ESM + CJS + types), vitest, ESLint, Prettier.
 - Core model: `GridConfig` types, capability matrix (`src/capabilities.ts`), axis expansion, cell layout and `planGrid` validation returning `Result`.
 - `generateTestGrid`: single two-axis vector engrave, score and cut grids exported as `.xs` (shapes: square, circle, star, X), with axis labels, per-cell processing profiles, X1 laser module and material selection, and warnings for unverified settings.

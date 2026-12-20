@@ -14,8 +14,10 @@ export interface LaserCapability {
   readonly label: string;
   readonly kind: LaserKind;
   readonly verified: boolean;
-  /** Frequency range (kHz) xTool Studio accepts, when known. */
-  readonly frequencyKhz?: { readonly min: number; readonly max: number };
+  /** Value ranges xTool Studio accepts for this laser, where known. */
+  readonly axisRanges?: Partial<
+    Record<AxisKind, { readonly min: number; readonly max: number }>
+  >;
 }
 
 export interface MachineCapability {
@@ -80,7 +82,11 @@ export const MACHINE_CAPABILITIES: readonly MachineCapability[] = [
       // Range read from the frequency field in xTool Studio.
       {
         ...laser('UV', 'UV', 'uv', true),
-        frequencyKhz: { min: 40, max: 150 },
+        axisRanges: {
+          frequency: { min: 40, max: 150 },
+          dotDuration: { min: 150, max: 3000 },
+          dpi: { min: 1, max: 2000 },
+        },
       },
     ],
   },
