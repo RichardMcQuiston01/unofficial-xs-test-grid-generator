@@ -49,8 +49,16 @@ describe('axisValues', () => {
     expect(power).toEqual({
       ok: false,
       errors: [
-        'Power value 0 must be greater than 0 %.',
-        'Power value 120 must be at most 100 %.',
+        {
+          code: 'invalid_axis_values',
+          field: 'power',
+          message: 'Power value 0 must be greater than 0 %.',
+        },
+        {
+          code: 'invalid_axis_values',
+          field: 'power',
+          message: 'Power value 120 must be at most 100 %.',
+        },
       ],
     });
     const pass = axisValues({ kind: 'pass', values: [0, 1.5] });

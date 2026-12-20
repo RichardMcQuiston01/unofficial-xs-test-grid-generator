@@ -103,4 +103,6 @@ export interface GridPlan {
   /** One entry per grid; a single entry without a third axis. */
   readonly groups: readonly GridGroup[];
   readonly layout: GridLayout;
+  /** Non-fatal things to check before running the job. */
+  readonly warnings: readonly string[];
 }

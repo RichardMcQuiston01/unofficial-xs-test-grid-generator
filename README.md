@@ -5,9 +5,11 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/P1V529Z7ZP)
 
+> **Disclaimer:** This is an unofficial, community-built library. It is not affiliated with, endorsed by, or sponsored by xTool or Makeblock.
+
 ## Table of Contents
 
-| [Overview](#overview) | [Getting Started](#getting-started) | [Buy Me a Coffee](#buy-me-a-coffee) | [License](#license) | [Copyright](#copyright) |
+| [Overview](#overview) | [Getting Started](#getting-started) | [Known Limitations](#known-limitations) | [Buy Me a Coffee](#buy-me-a-coffee) | [License](#license) | [Copyright](#copyright) |
 
 ## Overview
 
@@ -123,6 +125,20 @@ Without `zAxis`, every mode gives one canvas. The result reports `canvasCount`. 
 
 [Back to Top](#table-of-contents)
 
+## Known Limitations
+
+- Only `.xs` output. There is no `.xcs` export.
+- The file settings for pass, frequency, lines per cm, dot duration, DPI, and the score and bitmap process types are not yet confirmed against real xTool Studio exports. The result's `warnings` list says which ones apply to your grid.
+- Laser selection is only written to the file for the X1 Fiber 30W, MOPA 60W and UV 5W modules. For other lasers, choose the laser in xTool Studio.
+- Settings that are not on an axis (for example speed, when you test power and pass) are not written. Set them in xTool Studio.
+- The DPI axis sets a value only. It does not resample the image.
+- Each cell embeds its own copy of the bitmap image.
+- Speed, frequency and machine- or material-specific presets are not provided.
+
+See [API.md](./API.md) for every option and [docs/writer-notes.md](./docs/writer-notes.md) for what is still unverified.
+
+[Back to Top](#table-of-contents)
+
 ## Buy Me a Coffee
 
 If this app, code, or repository has helped you or someone you know, please consider donating. I appreciate any help to offset the costs of development and/or AI Credits.
@@ -140,5 +156,7 @@ Apache 2
 ## Copyright
 
 (c)2026 Richard McQuiston. All rights reserved.
+
+xTool, xTool Studio, and xTool Creative Space are trademarks of Makeblock Co., Ltd. This project is not affiliated with, endorsed by, or sponsored by Makeblock Co., Ltd. or xTool.
 
 [Back to Top](#table-of-contents)

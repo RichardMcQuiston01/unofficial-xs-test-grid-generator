@@ -13,7 +13,7 @@ import {
   VALUE_KEYS,
   X1_LASER_MODULES,
 } from './processing.js';
-import { fail, ok, type Result } from './result.js';
+import { errorMessages, fail, gridError, ok, type Result } from './result.js';
 import { shapePath } from './shapes.js';
 import type { AxisKind, GridConfig, GridPlan } from './types.js';
 
@@ -65,13 +65,18 @@ export function generateTestGrid(config: GridConfig): Result<GeneratedGrid> {
     return ok(buildGrid(planned.value));
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    return fail([`The xcs-writer could not build the grid: ${reason}`]);
+    return fail([
+      gridError(
+        'writer_failure',
+        `The xcs-writer could not build the grid: ${reason}`
+      ),
+    ]);
   }
 }
 
 function collectWarnings(plan: GridPlan): string[] {
   const { config } = plan;
-  const warnings: string[] = [];
+  const warnings: string[] = [...plan.warnings];
   const mapping = PROCESS_MAPPINGS[config.processType];
   const kinds = [config.xAxis.kind, config.yAxis.kind];
   if (config.zAxis !== undefined) kinds.push(config.zAxis.kind);
@@ -174,7 +179,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
   if (config.processType === 'bitmapEngrave') {
     const png = config.image ?? createDefaultTestImage();
     const size = readPngSize(png);
-    if (!size.ok) throw new Error(size.errors.join(' '));
+    if (!size.ok) throw new Error(errorMessages(size.errors));
     bitmap = {
       base64: toBase64(png),
       widthPx: size.value.widthPx,

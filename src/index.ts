@@ -15,9 +15,14 @@ export type {
   MachineCapability,
 } from './capabilities.js';
 export { layoutGrid, MIN_CELL_SIZE_MM } from './layout.js';
-export { MAX_TOTAL_CELLS, planGrid } from './plan.js';
-export { fail, ok } from './result.js';
-export type { Result } from './result.js';
+export {
+  LARGE_GRID_CELLS,
+  MAX_TOTAL_CELLS,
+  planGrid,
+  SMALL_CELL_MM,
+} from './plan.js';
+export { errorMessages, fail, gridError, ok } from './result.js';
+export type { ErrorCode, GridError, Result } from './result.js';
 export type * from './types.js';
 export { generateTestGrid } from './generate.js';
 export type { GeneratedGrid } from './generate.js';
@@ -27,3 +32,5 @@ export {
   MAX_IMAGE_BYTES,
   readPngSize,
 } from './image.js';
+export { AXIS_PRESETS } from './presets.js';
+export type { AxisPresetName } from './presets.js';

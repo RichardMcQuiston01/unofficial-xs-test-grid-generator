@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { allowedAxes, planGrid, type GridConfig } from '../src/index.js';
+import {
+  allowedAxes,
+  planGrid,
+  type GridConfig,
+  errorMessages,
+} from '../src/index.js';
 
 const config: GridConfig = {
   processType: 'vectorEngrave',
@@ -14,13 +19,13 @@ const config: GridConfig = {
 const errorsOf = (input: GridConfig) => {
   const result = planGrid(input);
   if (result.ok) throw new Error('expected failure');
-  return result.errors;
+  return result.errors.map((error) => error.message);
 };
 
 describe('planGrid', () => {
   it('plans a valid two-axis grid with defaults', () => {
     const result = planGrid(config);
-    if (!result.ok) throw new Error(result.errors.join('; '));
+    if (!result.ok) throw new Error(errorMessages(result.errors));
     expect(result.value.config).toMatchObject({
       shape: 'square',
       outputMode: 'single',
@@ -34,7 +39,7 @@ describe('planGrid', () => {
       ...config,
       zAxis: { kind: 'pass', values: [1, 2, 3] },
     });
-    if (!result.ok) throw new Error(result.errors.join('; '));
+    if (!result.ok) throw new Error(errorMessages(result.errors));
     expect(result.value.groups.map((group) => group.zValue)).toEqual([1, 2, 3]);
   });
 
@@ -143,5 +148,48 @@ describe('planGrid', () => {
   it('reports layout overflow', () => {
     const errors = errorsOf({ ...config, gridWidthMm: 10 });
     expect(errors[0]).toContain('columns');
+  });
+});
+
+describe('typed errors', () => {
+  const codesOf = (input: GridConfig) => {
+    const result = planGrid(input);
+    if (result.ok) throw new Error('expected failure');
+    return result.errors.map((error) => [error.code, error.field]);
+  };
+
+  it('reports a code and the related field', () => {
+    expect(codesOf({ ...config, machine: 'Nope' })).toEqual([
+      ['invalid_machine', 'machine'],
+    ]);
+    expect(codesOf({ ...config, laser: 'Blue Light' })).toEqual([
+      ['laser_needs_machine', 'laser'],
+    ]);
+    expect(codesOf({ ...config, material: 'Unobtainium' })).toEqual([
+      ['invalid_material', 'material'],
+    ]);
+    expect(codesOf({ ...config, shape: 'hexagon' as never })).toEqual([
+      ['invalid_shape', 'shape'],
+    ]);
+    expect(codesOf({ ...config, gridWidthMm: 10 })).toEqual([
+      ['layout_overflow', 'gridWidthMm'],
+    ]);
+  });
+
+  it('keeps the axis name in nested value errors', () => {
+    expect(
+      codesOf({ ...config, xAxis: { kind: 'power', values: [0] } })
+    ).toEqual([['invalid_axis_values', 'xAxis']]);
+  });
+
+  it('joins messages with errorMessages', () => {
+    const result = planGrid({
+      ...config,
+      machine: 'Nope',
+      shape: 'hex' as never,
+    });
+    if (result.ok) throw new Error('expected failure');
+    expect(errorMessages(result.errors)).toContain('Shape "hex"');
+    expect(errorMessages(result.errors)).toContain('Machine "Nope"');
   });
 });

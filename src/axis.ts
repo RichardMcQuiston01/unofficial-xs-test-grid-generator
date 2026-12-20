@@ -1,5 +1,5 @@
 import { AXIS_DEFINITIONS } from './capabilities.js';
-import { fail, ok, type Result } from './result.js';
+import { fail, gridError, ok, type GridError, type Result } from './result.js';
 import type { AxisSpec } from './types.js';
 
 export const MAX_AXIS_VALUES = 100;
@@ -10,27 +10,43 @@ const roundTo = (value: number) => Math.round(value * 1e6) / 1e6;
 export function axisValues(spec: AxisSpec): Result<readonly number[]> {
   const definition = AXIS_DEFINITIONS[spec.kind];
   if (definition === undefined) {
-    return fail([`Unknown axis "${String(spec.kind)}".`]);
+    return fail([
+      gridError('invalid_axis_kind', `Unknown axis "${String(spec.kind)}".`),
+    ]);
   }
-  const errors: string[] = [];
+  const errors: GridError[] = [];
   let values: number[];
 
   if ('values' in spec) {
     values = [...spec.values];
     if (values.length === 0) {
-      errors.push(`${definition.label} axis needs at least one value.`);
+      errors.push(
+        gridError(
+          'invalid_axis_values',
+          `${definition.label} axis needs at least one value.`,
+          spec.kind
+        )
+      );
     }
   } else {
     const { start, end, steps } = spec;
     if (!Number.isInteger(steps) || steps < 1) {
       errors.push(
-        `${definition.label} axis steps must be a whole number of at least 1 (got ${steps}).`
+        gridError(
+          'invalid_axis_values',
+          `${definition.label} axis steps must be a whole number of at least 1 (got ${steps}).`,
+          spec.kind
+        )
       );
       return fail(errors);
     }
     if (!Number.isFinite(start) || !Number.isFinite(end)) {
       errors.push(
-        `${definition.label} axis start and end must be finite numbers.`
+        gridError(
+          'invalid_axis_values',
+          `${definition.label} axis start and end must be finite numbers.`,
+          spec.kind
+        )
       );
       return fail(errors);
     }
@@ -44,14 +60,22 @@ export function axisValues(spec: AxisSpec): Result<readonly number[]> {
 
   if (values.length > MAX_AXIS_VALUES) {
     errors.push(
-      `${definition.label} axis has ${values.length} values; the maximum is ${MAX_AXIS_VALUES}.`
+      gridError(
+        'invalid_axis_values',
+        `${definition.label} axis has ${values.length} values; the maximum is ${MAX_AXIS_VALUES}.`,
+        spec.kind
+      )
     );
   }
 
   values.forEach((value, index) => {
     if (!Number.isFinite(value)) {
       errors.push(
-        `${definition.label} value ${index + 1} is not a finite number.`
+        gridError(
+          'invalid_axis_values',
+          `${definition.label} value ${index + 1} is not a finite number.`,
+          spec.kind
+        )
       );
       return;
     }
@@ -60,16 +84,30 @@ export function axisValues(spec: AxisSpec): Result<readonly number[]> {
       : value <= definition.min;
     if (belowMin) {
       errors.push(
-        `${definition.label} value ${value} must be ${definition.minInclusive ? 'at least' : 'greater than'} ${definition.min}${definition.unit ? ` ${definition.unit}` : ''}.`
+        gridError(
+          'invalid_axis_values',
+          `${definition.label} value ${value} must be ${definition.minInclusive ? 'at least' : 'greater than'} ${definition.min}${definition.unit ? ` ${definition.unit}` : ''}.`,
+          spec.kind
+        )
       );
     }
     if (definition.max !== undefined && value > definition.max) {
       errors.push(
-        `${definition.label} value ${value} must be at most ${definition.max}${definition.unit ? ` ${definition.unit}` : ''}.`
+        gridError(
+          'invalid_axis_values',
+          `${definition.label} value ${value} must be at most ${definition.max}${definition.unit ? ` ${definition.unit}` : ''}.`,
+          spec.kind
+        )
       );
     }
     if (definition.integer && !Number.isInteger(value)) {
-      errors.push(`${definition.label} value ${value} must be a whole number.`);
+      errors.push(
+        gridError(
+          'invalid_axis_values',
+          `${definition.label} value ${value} must be a whole number.`,
+          spec.kind
+        )
+      );
     }
   });
 
