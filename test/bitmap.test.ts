@@ -100,9 +100,7 @@ describe('bitmap engrave grids', () => {
     expect(result.warnings.join(' ')).toContain(
       'DPI axis sets a processing value only'
     );
-    expect(result.warnings.join(' ')).toContain(
-      '"BITMAP_ENGRAVING") is unverified'
-    );
+    expect(result.warnings.join(' ')).not.toContain('unverified');
   });
 
   it('keeps the image aspect ratio and fits inside each cell', () => {
@@ -166,5 +164,57 @@ describe('bitmap engrave grids', () => {
     expect(lines.ok).toBe(false);
     const shaped = planGrid({ ...bitmapConfig, shape: 'circle' });
     expect(shaped.ok).toBe(false);
+  });
+});
+
+describe('bitmap resources and settings', () => {
+  it('stores one PNG file under resources/ and no data URLs', async () => {
+    const result = generateTestGrid(bitmapConfig);
+    if (!result.ok) throw new Error(errorMessages(result.errors));
+    const files = unzipSync(result.value.bytes);
+    const pngPaths = Object.keys(files).filter(
+      (name) => name.startsWith('resources/') && name.endsWith('.png')
+    );
+    const imagePaths = pngPaths.filter(
+      (name) => !name.includes('project-cover')
+    );
+    expect(imagePaths).toHaveLength(1);
+    const displays = JSON.parse(
+      strFromU8(
+        files[Object.keys(files).find((n) => n.endsWith('displays-0.json'))!]!
+      )
+    ).displays.filter((d: { type: string }) => d.type === 'BITMAP');
+    expect(displays).toHaveLength(6);
+    for (const display of displays) {
+      expect(display.resourcePath).toBe(imagePaths[0]);
+      expect(display.url).toBeUndefined();
+      expect(display.currentUrl).toBe('');
+    }
+    expect(files[`${imagePaths[0]}.meta.json`]).toBeDefined();
+    // The file name is the SHA-256 of the PNG bytes.
+    const { sha256Hex } = await import('../src/resources.js');
+    expect(imagePaths[0]).toBe(
+      `resources/${sha256Hex(files[imagePaths[0]!]!)}.png`
+    );
+  });
+
+  it('computes SHA-256 correctly', async () => {
+    const { sha256Hex } = await import('../src/resources.js');
+    expect(sha256Hex(new TextEncoder().encode('abc'))).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+    );
+    expect(sha256Hex(new Uint8Array(0))).toBe(
+      'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+    );
+  });
+
+  it('writes a power range in grayscale mode and a single power in Jarvis', () => {
+    const grayscale = generate(bitmapConfig).profiles[0]!.values;
+    expect(grayscale.bitmapMode).toBe('grayscale');
+    expect(grayscale.powerMinMaxRange).toEqual([1, grayscale.power]);
+    const jarvis = generate({ ...bitmapConfig, bitmapMode: 'jarvis' })
+      .profiles[0]!.values;
+    expect(jarvis.bitmapMode).toBe('Jarvis');
+    expect(jarvis.powerMinMaxRange).toBeUndefined();
   });
 });

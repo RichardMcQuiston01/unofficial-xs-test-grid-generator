@@ -6,8 +6,13 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Bitmap images now show in xTool Studio: they are stored as files under `resources/` instead of data URLs, one file per unique image.
+
 ### Added
 
+- `bitmapMode` option (`grayscale` or `jarvis`) and the bitmap settings Studio stores (`bitmapScanMode`, `bitmapEngraveMode`, `powerMinMaxRange`).
 - Warning when a frequency value is outside the range xTool Studio accepts (40-150 kHz on the F2 Ultra UV).
 - Project scaffold: TypeScript, tsup (ESM + CJS + types), vitest, ESLint, Prettier.
 - Core model: `GridConfig` types, capability matrix (`src/capabilities.ts`), axis expansion, cell layout and `planGrid` validation returning `Result`.

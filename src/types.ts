@@ -63,9 +63,14 @@ export interface GridConfig {
   readonly outputMode?: OutputMode;
   /**
    * PNG file bytes for bitmap engrave. Leave out to use the built-in test
-   * image. Each cell embeds its own copy.
+   * image. The file stores one copy of the image.
    */
   readonly image?: Uint8Array;
+  /**
+   * Bitmap engrave mode. `grayscale` (default) uses a power range, `jarvis`
+   * a single power value.
+   */
+  readonly bitmapMode?: 'grayscale' | 'jarvis';
 }
 
 export interface GridConfigNormalized extends GridConfig {

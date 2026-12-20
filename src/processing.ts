@@ -25,7 +25,7 @@ export const PROCESS_MAPPINGS: Readonly<Record<ProcessType, ProcessMapping>> = {
   bitmapEngrave: {
     processingType: 'BITMAP_ENGRAVING',
     isFill: true,
-    verified: false,
+    verified: true,
   },
 };
 
@@ -40,8 +40,8 @@ export const VALUE_KEYS: Readonly<Record<AxisKind, ValueKey>> = {
   pass: { key: 'repeat', verified: true },
   frequency: { key: 'frequency', verified: true },
   linesPerCm: { key: 'density', verified: false },
-  dotDuration: { key: 'dotDuration', verified: false },
-  dpi: { key: 'dpi', verified: false },
+  dotDuration: { key: 'dotDuration', verified: true },
+  dpi: { key: 'dpi', verified: true },
 };
 
 /** X1 laser modules the xcs-writer can select, keyed by our laser id. */

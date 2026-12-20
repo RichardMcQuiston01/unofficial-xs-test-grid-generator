@@ -80,7 +80,7 @@ Call `generateTestGrid(config)`. It returns `{ ok: true, value }` or `{ ok: fals
 
 Supported today: vector engrave, score, cut, and bitmap engrave grids with two axes and an optional third axis.
 
-For bitmap engrave, set `processType: 'bitmapEngrave'`. Pass your own PNG as `image` (a `Uint8Array`, up to 5 MB), or leave it out to use the built-in test image. Each cell embeds its own copy of the image.
+For bitmap engrave, set `processType: 'bitmapEngrave'`. Pass your own PNG as `image` (a `Uint8Array`, up to 5 MB), or leave it out to use the built-in test image. The file stores one copy of the image. Set `bitmapMode` to `'grayscale'` (default, power is a range from 1 up to the power value) or `'jarvis'` (single power value).
 
 The generated values are test ranges that you choose. They are not recommended settings. Check every value in xTool Studio before you run a job.
 
@@ -128,12 +128,11 @@ Without `zAxis`, every mode gives one canvas. The result reports `canvasCount`. 
 ## Known Limitations
 
 - Only `.xs` output. There is no `.xcs` export.
-- Checked in xTool Studio so far: cut and score grids with power, speed, pass and frequency (on the F2 Ultra UV). Not yet confirmed: the bitmap process type and the file settings for lines per cm, dot duration and DPI. The result's `warnings` list says which ones apply to your grid.
+- Checked in xTool Studio so far: cut and score grids with power, speed, pass and frequency (on the F2 Ultra UV). The bitmap file layout and settings match a file saved by xTool Studio, but a generated bitmap grid has not been re-checked yet. Lines per cm is not confirmed. The result's `warnings` list says which ones apply to your grid.
 - xTool Studio may change a value that is outside what the laser allows. For example, a frequency of 30 kHz showed as 40 kHz on the F2 Ultra UV. Check the values in Studio.
 - Laser selection is only written to the file for the X1 Fiber 30W, MOPA 60W and UV 5W modules. For other lasers, choose the laser in xTool Studio.
 - Settings that are not on an axis (for example speed, when you test power and pass) are not written. Set them in xTool Studio.
 - The DPI axis sets a value only. It does not resample the image.
-- Each cell embeds its own copy of the bitmap image.
 - Speed, frequency and machine- or material-specific presets are not provided.
 
 See [API.md](./API.md) for every option and [docs/writer-notes.md](./docs/writer-notes.md) for what is still unverified.

@@ -14,6 +14,7 @@ import {
   VALUE_KEYS,
   X1_LASER_MODULES,
 } from './processing.js';
+import { moveBitmapsToResources } from './resources.js';
 import { errorMessages, fail, gridError, ok, type Result } from './result.js';
 import { shapePath } from './shapes.js';
 import type { AxisKind, GridConfig, GridPlan } from './types.js';
@@ -34,7 +35,6 @@ const GROUP_GAP_MM = 12;
 /** Shapes use this share of the smaller cell edge, leaving a gap. */
 const SHAPE_FILL_RATIO = 0.9;
 /** Warn when embedded image copies add up to more than this. */
-const MAX_EMBEDDED_MB = 25;
 
 export interface GeneratedGrid {
   /** `.xs` file bytes, ready to open in xTool Studio. */
@@ -115,6 +115,25 @@ function collectWarnings(plan: GridPlan): string[] {
     );
   }
   return warnings;
+}
+
+/**
+ * Settings xTool Studio stores with every bitmap engrave profile. In
+ * grayscale mode power is a range (1 up to the power value); in Jarvis mode
+ * it is a single value.
+ */
+function addBitmapSettings(
+  values: Record<string, number | string | boolean | number[]>,
+  bitmapMode: 'grayscale' | 'jarvis' = 'grayscale'
+): void {
+  values.imageCorrection = false;
+  values.bitmapMode = bitmapMode === 'jarvis' ? 'Jarvis' : 'grayscale';
+  values.bitmapScanMode = 'zMode';
+  values.bitmapEngraveMode = 'dot';
+  const power = values.power;
+  if (bitmapMode === 'grayscale' && typeof power === 'number') {
+    values.powerMinMaxRange = [Math.min(1, power), power];
+  }
 }
 
 function warnFrequencyRange(plan: GridPlan, warnings: string[]): void {
@@ -270,13 +289,14 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     }
 
     layout.cells.forEach((cell) => {
-      const values: Record<string, number> = {
+      const values: Record<string, number | string | boolean | number[]> = {
         [VALUE_KEYS[xKind].key]: cell.xValue,
         [VALUE_KEYS[yKind].key]: cell.yValue,
       };
       if (zKind !== undefined && group.zValue !== undefined) {
         values[VALUE_KEYS[zKind].key] = group.zValue;
       }
+      if (bitmap !== undefined) addBitmapSettings(values, config.bitmapMode);
       const processing = {
         processingType: mapping.processingType,
         values,
@@ -334,13 +354,6 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
   });
 
   if (bitmap !== undefined) {
-    const totalMb =
-      (bitmap.bytes * layout.cells.length * groups.length) / 1024 / 1024;
-    if (totalMb > MAX_EMBEDDED_MB) {
-      warnings.push(
-        `The image is embedded once per cell (about ${totalMb.toFixed(0)} MB in total); xTool Studio may open the file slowly. Use a smaller image or fewer cells.`
-      );
-    }
     if (xKind === 'dpi' || yKind === 'dpi' || zKind === 'dpi') {
       warnings.push(
         'The DPI axis sets a processing value only; the image pixels are not resampled. Check the result in xTool Studio.'
@@ -349,7 +362,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
   }
 
   return {
-    bytes: generator.toXsBytes(),
+    bytes: moveBitmapsToResources(generator.toXsBytes()),
     plan,
     canvasCount: separateCanvases ? groups.length : 1,
     warnings,
