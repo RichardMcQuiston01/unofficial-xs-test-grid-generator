@@ -63,9 +63,31 @@ export interface GridConfig {
   readonly outputMode?: OutputMode;
   /**
    * PNG file bytes for bitmap engrave. Leave out to use the built-in test
-   * image. Each cell embeds its own copy.
+   * image. The file stores one copy of the image.
    */
   readonly image?: Uint8Array;
+  /**
+   * Bitmap engrave mode. `grayscale` (default) uses a power range, `jarvis`
+   * a single power value.
+   */
+  readonly bitmapMode?: 'grayscale' | 'jarvis';
+  /**
+   * Engrave settings for the text labels. Leave out and the labels have no
+   * settings, so xTool Studio does not engrave them.
+   */
+  readonly labelSettings?: LabelSettings;
+}
+
+/** Settings that make the text labels an Engrave or Score element in xTool Studio. */
+export interface LabelSettings {
+  /** How the labels are processed. Defaults to `vectorEngrave`. */
+  readonly processType?: 'vectorEngrave' | 'score';
+  /** Percent, above 0 and up to 100. */
+  readonly power: number;
+  /** mm/s, above 0. */
+  readonly speed: number;
+  /** Whole number, 1 or more. Defaults to 1. */
+  readonly pass?: number;
 }
 
 export interface GridConfigNormalized extends GridConfig {

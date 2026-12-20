@@ -116,13 +116,16 @@ describe('third axis', () => {
     }
   });
 
-  it('warns about an unverified third-axis key and counts z as set', () => {
+  it('counts a lines-per-cm third axis as set', () => {
     const { result } = generate({
       ...base,
-      zAxis: { kind: 'pass', values: [1, 2] },
+      processType: 'vectorEngrave',
+      xAxis: { kind: 'power', values: [50, 100] },
+      yAxis: { kind: 'speed', values: [5, 10] },
+      zAxis: { kind: 'linesPerCm', values: [100, 200] },
     });
     const text = result.warnings.join('\n');
-    expect(text).toContain('Pass ("repeat") is unverified');
+    expect(text).not.toContain('unverified');
     expect(text).not.toContain('not on an axis');
   });
 

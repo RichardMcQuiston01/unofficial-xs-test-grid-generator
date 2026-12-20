@@ -27,6 +27,17 @@ before M1 relies on them.
 Decision for M1: model `laserType` as data in `src/capabilities.ts` per machine;
 mark unverified entries so the UI/API can warn.
 
+## Confirmed in xTool Studio
+
+On 2026-12-20, files made with this library were opened in xTool Studio on the
+F2 Ultra UV (see `docs/verification.md`):
+
+- `VECTOR_CUTTING` shows as Cut; `VECTOR_ENGRAVING` shows as Score.
+- `values` keys `power`, `speed`, `repeat` (pass) and `frequency` are read
+  correctly.
+- All setting keys are now confirmed from Studio-saved files. `density` is lines per cm; it is used by vector engrave and, on the P2S, by bitmap engrave.
+- Bitmaps: `BITMAP_ENGRAVING`, `dotDuration` and `dpi` match a file saved by Studio. The writer (0.11.0) stores images as data URLs, which Studio does not draw, so this library moves them to `resources/` after writing (`src/resources.ts`). The better fix is in the writer.
+
 ## Processing
 
 - `processing: { processingType: string, values: Record<string, unknown> }` on

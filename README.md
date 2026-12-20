@@ -47,7 +47,7 @@ NPM package for generating a material test grid and exporting to xTool Studio fo
   - Speed
   - Pass
   - Frequency (UV, Fiber, MOPA only)
-  - Lines per cm (Vector Engrave Only)
+  - Lines per cm (Vector Engrave, and Bitmap Engrave on machines that use it, such as the P2S)
   - Dot Duration (Bitmap Engrave Only)
   - DPI (Bitmap Engrave Only)
 
@@ -80,7 +80,7 @@ Call `generateTestGrid(config)`. It returns `{ ok: true, value }` or `{ ok: fals
 
 Supported today: vector engrave, score, cut, and bitmap engrave grids with two axes and an optional third axis.
 
-For bitmap engrave, set `processType: 'bitmapEngrave'`. Pass your own PNG as `image` (a `Uint8Array`, up to 5 MB), or leave it out to use the built-in test image. Each cell embeds its own copy of the image.
+For bitmap engrave, set `processType: 'bitmapEngrave'`. Pass your own PNG as `image` (a `Uint8Array`, up to 5 MB), or leave it out to use the built-in test image. The file stores one copy of the image. Set `bitmapMode` to `'grayscale'` (default, power is a range from 1 up to the power value) or `'jarvis'` (single power value).
 
 The generated values are test ranges that you choose. They are not recommended settings. Check every value in xTool Studio before you run a job.
 
@@ -111,6 +111,8 @@ if (result.ok) {
 
 The grid size is the area covered by the cells. Axis labels are placed outside it.
 
+The labels have no settings unless you pass `labelSettings: { processType?, power, speed, pass? }`. With it, every label becomes an Engrave element (`processType: 'vectorEngrave'`, the default) or a Score element (`'score'`) with those values; without it, xTool Studio does not engrave the labels and the result warns about that. These are values you choose, not recommended settings.
+
 #### Third axis and output modes
 
 Add `zAxis` to make one grid for each third-axis value (for example, three frequencies give three grids). Each grid is titled with its value. Set `outputMode` to choose the layout:
@@ -128,11 +130,11 @@ Without `zAxis`, every mode gives one canvas. The result reports `canvasCount`. 
 ## Known Limitations
 
 - Only `.xs` output. There is no `.xcs` export.
-- The file settings for pass, frequency, lines per cm, dot duration, DPI, and the score and bitmap process types are not yet confirmed against real xTool Studio exports. The result's `warnings` list says which ones apply to your grid.
+- Checked in xTool Studio so far: cut and score grids with power, speed, pass and frequency (on the F2 Ultra UV). Bitmap grids on the F2 Ultra UV (grayscale, power range, DPI) also open correctly. The P2S file layout was read from a file saved by Studio, but a generated P2S grid has not been opened yet. The result's `warnings` list says which ones apply to your grid.
+- xTool Studio may change a value that is outside what the laser allows. For example, a frequency of 30 kHz showed as 40 kHz on the F2 Ultra UV. Check the values in Studio.
 - Laser selection is only written to the file for the X1 Fiber 30W, MOPA 60W and UV 5W modules. For other lasers, choose the laser in xTool Studio.
 - Settings that are not on an axis (for example speed, when you test power and pass) are not written. Set them in xTool Studio.
 - The DPI axis sets a value only. It does not resample the image.
-- Each cell embeds its own copy of the bitmap image.
 - Speed, frequency and machine- or material-specific presets are not provided.
 
 See [API.md](./API.md) for every option and [docs/writer-notes.md](./docs/writer-notes.md) for what is still unverified.

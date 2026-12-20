@@ -66,7 +66,7 @@ The units for `frequency` and `dotDuration` are assumptions. See [docs/writer-no
 
 `GridError` is `{ code, message, field? }`. `message` says what was wrong and what is allowed. `code` is for programs:
 
-`invalid_machine`, `invalid_laser`, `laser_needs_machine`, `invalid_material`, `invalid_process_type`, `invalid_shape`, `shape_not_applicable`, `invalid_output_mode`, `invalid_image`, `image_not_applicable`, `invalid_axis_kind`, `duplicate_axis`, `axis_not_allowed`, `invalid_axis_values`, `invalid_grid_size`, `invalid_spacing`, `layout_overflow`, `too_many_cells`, `writer_failure`.
+`invalid_machine`, `invalid_laser`, `laser_needs_machine`, `invalid_material`, `invalid_process_type`, `invalid_shape`, `shape_not_applicable`, `invalid_output_mode`, `invalid_image`, `image_not_applicable`, `invalid_label_settings`, `invalid_axis_kind`, `duplicate_axis`, `axis_not_allowed`, `invalid_axis_values`, `invalid_grid_size`, `invalid_spacing`, `layout_overflow`, `too_many_cells`, `writer_failure`.
 
 `errorMessages(errors)` joins the messages into one string.
 

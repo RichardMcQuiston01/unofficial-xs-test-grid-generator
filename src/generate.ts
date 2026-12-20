@@ -1,5 +1,6 @@
 import {
   createXCS,
+  fontSizePoints,
   layoutGlyphText,
   loadDefaultFont,
   type XCSGenerator,
@@ -13,10 +14,17 @@ import {
   VALUE_KEYS,
   X1_LASER_MODULES,
 } from './processing.js';
+import { moveBitmapsToResources } from './resources.js';
 import { errorMessages, fail, gridError, ok, type Result } from './result.js';
 import { shapePath } from './shapes.js';
 import type { AxisKind, GridConfig, GridPlan } from './types.js';
 
+/**
+ * Empty border around everything on a canvas. xTool Studio places text a
+ * little differently from the glyph outlines, so content touching the canvas
+ * edge can end up partly outside it.
+ */
+const PADDING_MM = 5;
 /** Space left of and above the cells for axis labels, in millimetres. */
 const LABEL_MARGIN_LEFT_MM = 22;
 const LABEL_MARGIN_TOP_MM = 18;
@@ -27,7 +35,6 @@ const GROUP_GAP_MM = 12;
 /** Shapes use this share of the smaller cell edge, leaving a gap. */
 const SHAPE_FILL_RATIO = 0.9;
 /** Warn when embedded image copies add up to more than this. */
-const MAX_EMBEDDED_MB = 25;
 
 export interface GeneratedGrid {
   /** `.xs` file bytes, ready to open in xTool Studio. */
@@ -93,6 +100,12 @@ function collectWarnings(plan: GridPlan): string[] {
       );
     }
   }
+  warnOutOfRangeValues(plan, warnings);
+  if (config.labelSettings === undefined) {
+    warnings.push(
+      'The labels have no settings, so xTool Studio will not engrave them. Pass labelSettings to make them an Engrave or Score element, or set them in xTool Studio.'
+    );
+  }
   const unvaried = ['power', 'speed'].filter(
     (kind) => !kinds.includes(kind as AxisKind)
   );
@@ -107,6 +120,76 @@ function collectWarnings(plan: GridPlan): string[] {
     );
   }
   return warnings;
+}
+
+/**
+ * Settings xTool Studio stores with every bitmap engrave profile. In
+ * grayscale mode power is a range (1 up to the power value); in Jarvis mode
+ * it is a single value.
+ */
+function addBitmapSettings(
+  values: Record<string, number | string | boolean | number[]>,
+  bitmapMode: 'grayscale' | 'jarvis' | undefined,
+  usesDotSettings: boolean
+): void {
+  values.imageCorrection = false;
+  values.bitmapScanMode = 'zMode';
+  if (!usesDotSettings) {
+    // Lines-per-cm machines (P2S): Studio's own file used Jarvis.
+    values.bitmapMode = bitmapMode === 'grayscale' ? 'grayscale' : 'Jarvis';
+    return;
+  }
+  const grayscale = bitmapMode !== 'jarvis';
+  values.bitmapMode = grayscale ? 'grayscale' : 'Jarvis';
+  values.bitmapEngraveMode = 'dot';
+  const power = values.power;
+  if (grayscale && typeof power === 'number') {
+    values.powerMinMaxRange = [Math.min(1, power), power];
+  }
+}
+
+function warnOutOfRangeValues(plan: GridPlan, warnings: string[]): void {
+  const { config } = plan;
+  if (config.machine === undefined) return;
+  const machine = findMachine(config.machine)!;
+  const laser =
+    config.laser === undefined ? undefined : findLaser(machine, config.laser);
+  // Laser ranges refine the machine's.
+  const ranges = {
+    ...machine.axisRanges,
+    ...laser?.axisRanges,
+    ...laser?.processRanges?.[config.processType],
+  };
+  if (Object.keys(ranges).length === 0) return;
+  const where =
+    laser === undefined
+      ? `the ${config.machine}`
+      : `the ${laser.label} laser on ${config.machine}`;
+  const axes: Array<[AxisKind, readonly number[]]> = [
+    [config.xAxis.kind, plan.xValues],
+    [config.yAxis.kind, plan.yValues],
+  ];
+  if (config.zAxis !== undefined) {
+    axes.push([
+      config.zAxis.kind,
+      plan.groups.flatMap((group) =>
+        group.zValue === undefined ? [] : [group.zValue]
+      ),
+    ]);
+  }
+  for (const [kind, values] of axes) {
+    const range = ranges[kind];
+    if (range === undefined) continue;
+    const outside = values.filter(
+      (value) => value < range.min || value > range.max
+    );
+    if (outside.length === 0) continue;
+    const { label, unit } = AXIS_DEFINITIONS[kind];
+    const unitText = unit === '' ? '' : ` ${unit}`;
+    warnings.push(
+      `${label} values ${outside.join(', ')}${unitText} are outside ${range.min}-${range.max}${unitText}, which xTool Studio allows for ${where}; Studio changes them to the nearest limit.`
+    );
+  }
 }
 
 function chooseLaserModule(
@@ -126,8 +209,10 @@ function chooseLaserModule(
     );
     return undefined;
   }
-  const laser = findLaser(findMachine(config.machine)!, config.laser);
-  if (laser !== undefined) {
+  const machine = findMachine(config.machine)!;
+  const laser = findLaser(machine, config.laser);
+  // A machine with one laser has nothing to choose.
+  if (laser !== undefined && machine.lasers.length > 1) {
     warnings.push(
       `The ${laser.label} laser on ${config.machine} is not written to the file; choose it in xTool Studio.`
     );
@@ -150,6 +235,20 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
   );
 
   const font = loadDefaultFont();
+  const labelProcessing =
+    config.labelSettings === undefined
+      ? undefined
+      : {
+          processingType:
+            PROCESS_MAPPINGS[
+              config.labelSettings.processType ?? 'vectorEngrave'
+            ].processingType,
+          values: {
+            power: config.labelSettings.power,
+            speed: config.labelSettings.speed,
+            repeat: config.labelSettings.pass ?? 1,
+          },
+        };
   const addLabel = (
     text: string,
     x: number,
@@ -164,8 +263,10 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     if (textLayout === null) return;
     generator.addText(text, textLayout.x, textLayout.y, {
       fontFamily: 'Arial',
-      fontSize: size,
+      // The writer's fontSize is in points; ours is the em size in mm.
+      fontSize: fontSizePoints(size),
       layout: textLayout,
+      ...(labelProcessing === undefined ? {} : { processing: labelProcessing }),
     });
   };
 
@@ -188,11 +289,29 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     };
   }
 
+  // Machines without dot duration (the P2S) engrave images by lines per cm
+  // and have no dot engrave or power range settings.
+  const usesDotSettings = !(
+    config.machine !== undefined &&
+    findMachine(config.machine)?.unsupportedAxes?.bitmapEngrave?.includes(
+      'dotDuration'
+    )
+  );
+  if (
+    bitmap !== undefined &&
+    !usesDotSettings &&
+    config.bitmapMode === 'grayscale'
+  ) {
+    warnings.push(
+      `Grayscale bitmap mode on the ${config.machine} has not been checked in xTool Studio; the file it was checked against used Jarvis.`
+    );
+  }
+
   const separateCanvases = config.outputMode !== 'single';
   const blockHeightMm = LABEL_MARGIN_TOP_MM + config.gridHeightMm;
 
   groups.forEach((group, groupIndex) => {
-    let offsetY = 0;
+    let offsetY = PADDING_MM;
     if (separateCanvases) {
       if (groupIndex > 0) {
         generator.addCanvas(
@@ -202,7 +321,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
         );
       }
     } else {
-      offsetY = groupIndex * (blockHeightMm + GROUP_GAP_MM);
+      offsetY = PADDING_MM + groupIndex * (blockHeightMm + GROUP_GAP_MM);
     }
     // Material is per canvas, so set it on every canvas as it is started.
     if (
@@ -212,12 +331,12 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
       generator.setMaterial(config.material);
     }
 
-    const originX = LABEL_MARGIN_LEFT_MM;
+    const originX = PADDING_MM + LABEL_MARGIN_LEFT_MM;
     const originY = offsetY + LABEL_MARGIN_TOP_MM;
 
     addLabel(
       `X: ${axisTitle(xKind)}   Y: ${axisTitle(yKind)}`,
-      0,
+      PADDING_MM,
       offsetY,
       TITLE_SIZE_MM,
       false
@@ -225,7 +344,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     if (zKind !== undefined && group.zValue !== undefined) {
       addLabel(
         `${axisTitle(zKind)}: ${formatNumber(group.zValue)}`,
-        0,
+        PADDING_MM,
         offsetY + 6,
         TITLE_SIZE_MM,
         false
@@ -233,12 +352,15 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     }
 
     layout.cells.forEach((cell) => {
-      const values: Record<string, number> = {
+      const values: Record<string, number | string | boolean | number[]> = {
         [VALUE_KEYS[xKind].key]: cell.xValue,
         [VALUE_KEYS[yKind].key]: cell.yValue,
       };
       if (zKind !== undefined && group.zValue !== undefined) {
         values[VALUE_KEYS[zKind].key] = group.zValue;
+      }
+      if (bitmap !== undefined) {
+        addBitmapSettings(values, config.bitmapMode, usesDotSettings);
       }
       const processing = {
         processingType: mapping.processingType,
@@ -285,7 +407,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     plan.yValues.forEach((value, row) => {
       addLabel(
         formatNumber(value),
-        0,
+        PADDING_MM,
         originY +
           layout.cells[row * layout.columns]!.yMm +
           layout.cellHeightMm / 2 -
@@ -297,13 +419,6 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
   });
 
   if (bitmap !== undefined) {
-    const totalMb =
-      (bitmap.bytes * layout.cells.length * groups.length) / 1024 / 1024;
-    if (totalMb > MAX_EMBEDDED_MB) {
-      warnings.push(
-        `The image is embedded once per cell (about ${totalMb.toFixed(0)} MB in total); xTool Studio may open the file slowly. Use a smaller image or fewer cells.`
-      );
-    }
     if (xKind === 'dpi' || yKind === 'dpi' || zKind === 'dpi') {
       warnings.push(
         'The DPI axis sets a processing value only; the image pixels are not resampled. Check the result in xTool Studio.'
@@ -312,7 +427,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
   }
 
   return {
-    bytes: generator.toXsBytes(),
+    bytes: moveBitmapsToResources(generator.toXsBytes()),
     plan,
     canvasCount: separateCanvases ? groups.length : 1,
     warnings,
