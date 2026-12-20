@@ -103,7 +103,7 @@ function collectWarnings(plan: GridPlan): string[] {
   warnOutOfRangeValues(plan, warnings);
   if (config.labelSettings === undefined) {
     warnings.push(
-      'The labels have no settings, so xTool Studio will not engrave them. Pass labelSettings to make them an Engrave element, or set them in xTool Studio.'
+      'The labels have no settings, so xTool Studio will not engrave them. Pass labelSettings to make them an Engrave or Score element, or set them in xTool Studio.'
     );
   }
   const unvaried = ['power', 'speed'].filter(
@@ -239,7 +239,10 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     config.labelSettings === undefined
       ? undefined
       : {
-          processingType: PROCESS_MAPPINGS.vectorEngrave.processingType,
+          processingType:
+            PROCESS_MAPPINGS[
+              config.labelSettings.processType ?? 'vectorEngrave'
+            ].processingType,
           values: {
             power: config.labelSettings.power,
             speed: config.labelSettings.speed,

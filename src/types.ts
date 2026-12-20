@@ -78,8 +78,10 @@ export interface GridConfig {
   readonly labelSettings?: LabelSettings;
 }
 
-/** Settings that make the text labels an Engrave element in xTool Studio. */
+/** Settings that make the text labels an Engrave or Score element in xTool Studio. */
 export interface LabelSettings {
+  /** How the labels are processed. Defaults to `vectorEngrave`. */
+  readonly processType?: 'vectorEngrave' | 'score';
   /** Percent, above 0 and up to 100. */
   readonly power: number;
   /** mm/s, above 0. */

@@ -76,7 +76,21 @@ export function planGrid(config: GridConfig): Result<GridPlan> {
     }
   }
   if (config.labelSettings !== undefined) {
-    const { power, speed, pass = 1 } = config.labelSettings;
+    const {
+      processType: labelProcessType = 'vectorEngrave',
+      power,
+      speed,
+      pass = 1,
+    } = config.labelSettings;
+    if (labelProcessType !== 'vectorEngrave' && labelProcessType !== 'score') {
+      errors.push(
+        gridError(
+          'invalid_label_settings',
+          `Label process type "${String(labelProcessType)}" is not supported. Use vectorEngrave or score.`,
+          'labelSettings'
+        )
+      );
+    }
     if (!(power > 0 && power <= 100)) {
       errors.push(
         gridError(

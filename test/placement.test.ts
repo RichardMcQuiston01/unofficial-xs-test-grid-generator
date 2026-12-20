@@ -305,6 +305,43 @@ describe('label settings', () => {
     }
   });
 
+  it('can score the labels instead of engraving them', () => {
+    const result = generateTestGrid({
+      ...base,
+      processType: 'vectorEngrave',
+      labelSettings: { processType: 'score', power: 15, speed: 300 },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const files = unzipSync(result.value.bytes);
+    const types = Object.values<{
+      processingType: string;
+      values: Record<string, unknown>;
+    }>(JSON.parse(strFromU8(files['profiles.json']!)).profiles);
+    expect(
+      types.some(
+        (profile) =>
+          profile.processingType === 'VECTOR_ENGRAVING' &&
+          profile.values.power === 15 &&
+          profile.values.speed === 300
+      )
+    ).toBe(true);
+  });
+
+  it('rejects an unknown label process type', () => {
+    const result = generateTestGrid({
+      ...base,
+      labelSettings: {
+        processType: 'cut' as 'score',
+        power: 15,
+        speed: 300,
+      },
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors[0]?.message).toContain('vectorEngrave or score');
+  });
+
   it('rejects invalid label settings', () => {
     const result = generateTestGrid({
       ...base,

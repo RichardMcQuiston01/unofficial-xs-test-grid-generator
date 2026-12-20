@@ -111,7 +111,7 @@ if (result.ok) {
 
 The grid size is the area covered by the cells. Axis labels are placed outside it.
 
-The labels have no settings unless you pass `labelSettings: { power, speed, pass? }`. With it, every label becomes an Engrave element with those values; without it, xTool Studio does not engrave the labels and the result warns about that. These are values you choose, not recommended settings.
+The labels have no settings unless you pass `labelSettings: { processType?, power, speed, pass? }`. With it, every label becomes an Engrave element (`processType: 'vectorEngrave'`, the default) or a Score element (`'score'`) with those values; without it, xTool Studio does not engrave the labels and the result warns about that. These are values you choose, not recommended settings.
 
 #### Third axis and output modes
 

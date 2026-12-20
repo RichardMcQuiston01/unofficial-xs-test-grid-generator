@@ -13,7 +13,7 @@ All notable changes are listed here. The format follows
 ### Added
 
 - Lines per cm axis for bitmap engrave on machines that use it (P2S); the P2S now writes the Jarvis image profile Studio saves and rejects frequency. Unsupported settings are now listed per process, and the F2 Ultra UV rejects lines per cm for images.
-- `labelSettings` option: gives the text labels Engrave settings so they are an Engrave element in xTool Studio. Without it the result warns that the labels have no settings.
+- `labelSettings` option: gives the text labels Engrave (default) or Score settings so they are an Engrave or Score element in xTool Studio. Without it the result warns that the labels have no settings.
 - Machines can list settings Studio has no control for; the P2S rejects dot duration and DPI axes for bitmaps.
 - `bitmapMode` option (`grayscale` or `jarvis`) and the bitmap settings Studio stores (`bitmapScanMode`, `bitmapEngraveMode`, `powerMinMaxRange`).
 - Warning when a frequency (40-150 kHz) dot duration (150-3000 us) DPI (1-2000) or pass (1-1000) value, speed (1-600 mm/s) on the P2S, and speed by process on the F2 Ultra UV (score 2-15000, engrave 8-15000, cut 16-15000 mm/s) is outside the range xTool Studio accepts on the F2 Ultra UV.
