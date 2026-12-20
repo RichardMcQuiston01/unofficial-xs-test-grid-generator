@@ -27,6 +27,16 @@ before M1 relies on them.
 Decision for M1: model `laserType` as data in `src/capabilities.ts` per machine;
 mark unverified entries so the UI/API can warn.
 
+## Confirmed in xTool Studio
+
+On 2026-12-20, files made with this library were opened in xTool Studio on the
+F2 Ultra UV (see `docs/verification.md`):
+
+- `VECTOR_CUTTING` shows as Cut; `VECTOR_ENGRAVING` shows as Score.
+- `values` keys `power`, `speed`, `repeat` (pass) and `frequency` are read
+  correctly.
+- Still **UNVERIFIED**: `BITMAP_ENGRAVING`, `dotDuration`, `dpi`, `density`.
+
 ## Processing
 
 - `processing: { processingType: string, values: Record<string, unknown> }` on

@@ -1,0 +1,78 @@
+import { fontSizePoints } from '@richardmcquiston01/unofficial-xcs-writer';
+import { strFromU8, unzipSync } from 'fflate';
+import { describe, expect, it } from 'vitest';
+
+import { generateTestGrid, type GridConfig } from '../src/index.js';
+
+const config: GridConfig = {
+  processType: 'score',
+  shape: 'circle',
+  machine: 'F2 Ultra UV',
+  laser: 'UV',
+  gridWidthMm: 80,
+  gridHeightMm: 60,
+  spacingMm: 4,
+  xAxis: { kind: 'pass', values: [1, 2, 3] },
+  yAxis: { kind: 'frequency', values: [30, 60] },
+  zAxis: { kind: 'power', values: [20, 40] },
+};
+
+interface Display {
+  type: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  style?: { fontSize: number };
+}
+
+function canvases(input: GridConfig) {
+  const result = generateTestGrid(input);
+  if (!result.ok) throw new Error('unexpected failure');
+  const files = unzipSync(result.value.bytes);
+  const lists = Object.keys(files)
+    .filter((name) => name.endsWith('displays-0.json'))
+    .map((name): Display[] => JSON.parse(strFromU8(files[name]!)).displays);
+  return { lists, warnings: result.value.warnings };
+}
+
+describe('placement', () => {
+  it('keeps every object, text included, off the canvas edge', () => {
+    for (const outputMode of ['single', 'perGroup'] as const) {
+      const { lists } = canvases({ ...config, outputMode });
+      for (const display of lists.flat()) {
+        expect(display.x).toBeGreaterThanOrEqual(4.99);
+        expect(display.y).toBeGreaterThanOrEqual(4.99);
+      }
+    }
+  });
+
+  it('writes text sizes in points, as the xcs-writer expects', () => {
+    const { lists } = canvases(config);
+    const sizes = new Set(
+      lists
+        .flat()
+        .filter((display) => display.type === 'TEXT')
+        .map((display) => display.style!.fontSize)
+    );
+    expect(sizes).toEqual(new Set([fontSizePoints(3.5), fontSizePoints(3)]));
+  });
+});
+
+describe('laser warnings', () => {
+  it('does not ask to choose a laser on a machine that has only one', () => {
+    const { warnings } = canvases(config);
+    expect(warnings.join(' ')).not.toContain('is not written to the file');
+  });
+
+  it('still warns when the machine has several lasers', () => {
+    const { warnings } = canvases({
+      ...config,
+      machine: 'F2 Ultra',
+      laser: 'MOPA IR',
+    });
+    expect(warnings.join(' ')).toContain(
+      'The MOPA IR laser on F2 Ultra is not written to the file'
+    );
+  });
+});

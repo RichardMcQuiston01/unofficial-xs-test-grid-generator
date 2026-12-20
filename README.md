@@ -128,7 +128,8 @@ Without `zAxis`, every mode gives one canvas. The result reports `canvasCount`. 
 ## Known Limitations
 
 - Only `.xs` output. There is no `.xcs` export.
-- The file settings for pass, frequency, lines per cm, dot duration, DPI, and the score and bitmap process types are not yet confirmed against real xTool Studio exports. The result's `warnings` list says which ones apply to your grid.
+- Checked in xTool Studio so far: cut and score grids with power, speed, pass and frequency (on the F2 Ultra UV). Not yet confirmed: the bitmap process type and the file settings for lines per cm, dot duration and DPI. The result's `warnings` list says which ones apply to your grid.
+- xTool Studio may change a value that is outside what the laser allows. For example, a frequency of 30 kHz showed as 40 kHz on the F2 Ultra UV. Check the values in Studio.
 - Laser selection is only written to the file for the X1 Fiber 30W, MOPA 60W and UV 5W modules. For other lasers, choose the laser in xTool Studio.
 - Settings that are not on an axis (for example speed, when you test power and pass) are not written. Set them in xTool Studio.
 - The DPI axis sets a value only. It does not resample the image.

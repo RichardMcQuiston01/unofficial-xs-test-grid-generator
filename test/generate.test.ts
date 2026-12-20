@@ -128,19 +128,31 @@ describe('generateTestGrid', () => {
     expect(generate(config).result.warnings).toEqual([]);
   });
 
+  it('does not warn about keys confirmed in xTool Studio', () => {
+    const { result } = generate({
+      ...config,
+      machine: 'F2 Ultra UV',
+      laser: 'UV',
+      processType: 'score',
+      xAxis: { kind: 'pass', values: [1, 2] },
+      yAxis: { kind: 'frequency', values: [30, 60] },
+      zAxis: { kind: 'power', values: [20, 40] },
+    });
+    expect(result.warnings.join('\n')).not.toContain('unverified');
+  });
+
   it('warns about unverified keys, unset settings and unmapped lasers', () => {
     const { result } = generate({
       ...config,
       machine: 'F2 Ultra',
       laser: 'MOPA IR',
-      xAxis: { kind: 'pass', values: [1, 2] },
+      processType: 'vectorEngrave',
+      xAxis: { kind: 'linesPerCm', values: [100, 200] },
       yAxis: { kind: 'frequency', values: [30, 60] },
-      processType: 'score',
     });
     const text = result.warnings.join('\n');
-    expect(text).toContain('"VECTOR_ENGRAVING") is unverified');
-    expect(text).toContain('Pass ("repeat") is unverified');
-    expect(text).toContain('Frequency ("frequency") is unverified');
+    expect(text).toContain('Lines per cm ("density") is unverified');
+    expect(text).not.toContain('Frequency ("frequency") is unverified');
     expect(text).toContain('power and speed not on an axis');
     expect(text).toContain('MOPA IR laser on F2 Ultra is not written');
   });

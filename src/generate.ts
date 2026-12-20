@@ -1,5 +1,6 @@
 import {
   createXCS,
+  fontSizePoints,
   layoutGlyphText,
   loadDefaultFont,
   type XCSGenerator,
@@ -17,6 +18,12 @@ import { errorMessages, fail, gridError, ok, type Result } from './result.js';
 import { shapePath } from './shapes.js';
 import type { AxisKind, GridConfig, GridPlan } from './types.js';
 
+/**
+ * Empty border around everything on a canvas. xTool Studio places text a
+ * little differently from the glyph outlines, so content touching the canvas
+ * edge can end up partly outside it.
+ */
+const PADDING_MM = 5;
 /** Space left of and above the cells for axis labels, in millimetres. */
 const LABEL_MARGIN_LEFT_MM = 22;
 const LABEL_MARGIN_TOP_MM = 18;
@@ -126,8 +133,10 @@ function chooseLaserModule(
     );
     return undefined;
   }
-  const laser = findLaser(findMachine(config.machine)!, config.laser);
-  if (laser !== undefined) {
+  const machine = findMachine(config.machine)!;
+  const laser = findLaser(machine, config.laser);
+  // A machine with one laser has nothing to choose.
+  if (laser !== undefined && machine.lasers.length > 1) {
     warnings.push(
       `The ${laser.label} laser on ${config.machine} is not written to the file; choose it in xTool Studio.`
     );
@@ -164,7 +173,8 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     if (textLayout === null) return;
     generator.addText(text, textLayout.x, textLayout.y, {
       fontFamily: 'Arial',
-      fontSize: size,
+      // The writer's fontSize is in points; ours is the em size in mm.
+      fontSize: fontSizePoints(size),
       layout: textLayout,
     });
   };
@@ -192,7 +202,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
   const blockHeightMm = LABEL_MARGIN_TOP_MM + config.gridHeightMm;
 
   groups.forEach((group, groupIndex) => {
-    let offsetY = 0;
+    let offsetY = PADDING_MM;
     if (separateCanvases) {
       if (groupIndex > 0) {
         generator.addCanvas(
@@ -202,7 +212,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
         );
       }
     } else {
-      offsetY = groupIndex * (blockHeightMm + GROUP_GAP_MM);
+      offsetY = PADDING_MM + groupIndex * (blockHeightMm + GROUP_GAP_MM);
     }
     // Material is per canvas, so set it on every canvas as it is started.
     if (
@@ -212,12 +222,12 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
       generator.setMaterial(config.material);
     }
 
-    const originX = LABEL_MARGIN_LEFT_MM;
+    const originX = PADDING_MM + LABEL_MARGIN_LEFT_MM;
     const originY = offsetY + LABEL_MARGIN_TOP_MM;
 
     addLabel(
       `X: ${axisTitle(xKind)}   Y: ${axisTitle(yKind)}`,
-      0,
+      PADDING_MM,
       offsetY,
       TITLE_SIZE_MM,
       false
@@ -225,7 +235,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     if (zKind !== undefined && group.zValue !== undefined) {
       addLabel(
         `${axisTitle(zKind)}: ${formatNumber(group.zValue)}`,
-        0,
+        PADDING_MM,
         offsetY + 6,
         TITLE_SIZE_MM,
         false
@@ -285,7 +295,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     plan.yValues.forEach((value, row) => {
       addLabel(
         formatNumber(value),
-        0,
+        PADDING_MM,
         originY +
           layout.cells[row * layout.columns]!.yMm +
           layout.cellHeightMm / 2 -

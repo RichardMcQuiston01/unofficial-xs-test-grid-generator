@@ -17,4 +17,7 @@ All notable changes are listed here. The format follows
 - Plan warnings for very large grids and small cells, passed through to `generateTestGrid`.
 - `AXIS_PRESETS`: generic power and pass ranges.
 - `API.md`, README known limitations and non-affiliation notices, `sideEffects: false` for tree shaking.
+- Labels and grids now sit inside a 5 mm border, so xTool Studio does not place them over the canvas edge. Label font sizes are written in points, as the xcs-writer expects.
+- Confirmed in xTool Studio: score process type and the `repeat` (pass) and `frequency` keys; their warnings are removed.
+- No "choose the laser" warning for machines with a single laser.
 - CI workflow and tag-triggered NPM publish workflow.
