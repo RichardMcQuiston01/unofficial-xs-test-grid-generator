@@ -133,7 +133,28 @@ describe('dpi range warning', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.warnings.join('\n')).toContain(
-      'DPI values 2500 are outside 1-2000'
+      'DPI values 2500 dpi are outside 1-2000 dpi'
+    );
+  });
+});
+
+describe('pass range warning', () => {
+  it('warns when pass is above 1000 on the F2 Ultra UV', () => {
+    const result = generateTestGrid({
+      machine: 'F2 Ultra UV',
+      laser: 'UV',
+      processType: 'cut',
+      shape: 'square',
+      gridWidthMm: 60,
+      gridHeightMm: 40,
+      spacingMm: 4,
+      xAxis: { kind: 'pass', values: [1, 1500] },
+      yAxis: { kind: 'power', values: [20, 40] },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.warnings.join('\n')).toContain(
+      'Pass values 1500 are outside 1-1000'
     );
   });
 });

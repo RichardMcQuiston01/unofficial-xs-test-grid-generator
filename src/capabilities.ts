@@ -86,6 +86,7 @@ export const MACHINE_CAPABILITIES: readonly MachineCapability[] = [
           frequency: { min: 40, max: 150 },
           dotDuration: { min: 150, max: 3000 },
           dpi: { min: 1, max: 2000 },
+          pass: { min: 1, max: 1000 },
         },
       },
     ],
