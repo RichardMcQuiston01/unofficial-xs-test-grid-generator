@@ -111,6 +111,8 @@ if (result.ok) {
 
 The grid size is the area covered by the cells. Axis labels are placed outside it.
 
+Settings you do not vary are not written, so xTool Studio shows its defaults for them. Set them for every cell with `fixed`, for example `fixed: { power: 20, speed: 100 }`. A setting cannot be on an axis and fixed at once, and each value is checked like an axis value. These are values you choose, not recommended settings.
+
 The labels have no settings unless you pass `labelSettings: { processType?, power, speed, pass? }`. With it, every label becomes an Engrave element (`processType: 'vectorEngrave'`, the default) or a Score element (`'score'`) with those values; without it, xTool Studio does not engrave the labels and the result warns about that. These are values you choose, not recommended settings.
 
 #### Third axis and output modes
@@ -133,7 +135,7 @@ Without `zAxis`, every mode gives one canvas. The result reports `canvasCount`. 
 - Checked in xTool Studio so far: cut and score grids with power, speed, pass and frequency (on the F2 Ultra UV). Bitmap grids on the F2 Ultra UV (grayscale, power range, DPI) also open correctly. The P2S file layout was read from a file saved by Studio, but a generated P2S grid has not been opened yet. The result's `warnings` list says which ones apply to your grid.
 - xTool Studio may change a value that is outside what the laser allows. For example, a frequency of 30 kHz showed as 40 kHz on the F2 Ultra UV. Check the values in Studio.
 - Laser selection is only written to the file for the X1 Fiber 30W, MOPA 60W and UV 5W modules. For other lasers, choose the laser in xTool Studio.
-- Settings that are not on an axis (for example speed, when you test power and pass) are not written. Set them in xTool Studio.
+- Settings that are not on an axis or in `fixed` (for example speed, when you test power and pass) are not written. Set them in xTool Studio.
 - The DPI axis sets a value only. It does not resample the image.
 - Speed, frequency and machine- or material-specific presets are not provided.
 

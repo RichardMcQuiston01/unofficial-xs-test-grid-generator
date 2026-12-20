@@ -76,6 +76,12 @@ export interface GridConfig {
    * settings, so xTool Studio does not engrave them.
    */
   readonly labelSettings?: LabelSettings;
+  /**
+   * Constant values for settings that are not on an axis, for example
+   * `{ power: 20, speed: 100 }`. Every cell gets them. A setting cannot be on
+   * an axis and fixed at once.
+   */
+  readonly fixed?: Partial<Record<AxisKind, number>>;
 }
 
 /** Settings that make the text labels an Engrave or Score element in xTool Studio. */

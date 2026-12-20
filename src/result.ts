@@ -11,6 +11,7 @@ export type ErrorCode =
   | 'invalid_image'
   | 'image_not_applicable'
   | 'invalid_label_settings'
+  | 'invalid_fixed_settings'
   | 'invalid_axis_kind'
   | 'duplicate_axis'
   | 'axis_not_allowed'
