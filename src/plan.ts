@@ -163,7 +163,11 @@ export function planGrid(config: GridConfig): Result<GridPlan> {
         )
       );
     } else if (processSupported) {
-      const allowed = allowedAxes(config.processType, laserKind);
+      const allowed = allowedAxes(
+        config.processType,
+        laserKind,
+        config.machine === undefined ? undefined : findMachine(config.machine)
+      );
       if (!allowed.includes(spec.kind)) {
         errors.push(
           gridError(

@@ -178,3 +178,44 @@ describe('machine range warning', () => {
     );
   });
 });
+
+describe('P2S bitmap axes', () => {
+  const base = {
+    machine: 'P2S',
+    processType: 'bitmapEngrave',
+    gridWidthMm: 60,
+    gridHeightMm: 40,
+    spacingMm: 4,
+  } as const;
+
+  it('rejects dot duration and DPI axes', () => {
+    const result = generateTestGrid({
+      ...base,
+      xAxis: { kind: 'power', values: [20, 40] },
+      yAxis: { kind: 'dpi', values: [254, 508] },
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors[0]?.code).toBe('axis_not_allowed');
+  });
+
+  it('accepts power x speed and writes only those settings', () => {
+    const result = generateTestGrid({
+      ...base,
+      xAxis: { kind: 'power', values: [20, 40] },
+      yAxis: { kind: 'speed', values: [100, 200] },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.warnings.join('\n')).toContain(
+      'Bitmap settings for the P2S have not been checked'
+    );
+    const files = unzipSync(result.value.bytes);
+    const profiles = JSON.parse(strFromU8(files['profiles.json']!)).profiles;
+    for (const profile of Object.values<{ values: Record<string, unknown> }>(
+      profiles
+    )) {
+      expect(profile.values.bitmapMode).toBeUndefined();
+    }
+  });
+});

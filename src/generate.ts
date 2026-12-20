@@ -258,6 +258,18 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     };
   }
 
+  // Machines without dot duration (the P2S) have a different bitmap profile
+  // that has not been checked, so only the axis values are written.
+  const writesDotSettings = !(
+    config.machine !== undefined &&
+    findMachine(config.machine)?.unsupportedAxes?.includes('dotDuration')
+  );
+  if (bitmap !== undefined && !writesDotSettings) {
+    warnings.push(
+      `Bitmap settings for the ${config.machine} have not been checked; only the values on your axes are written. Set the rest in xTool Studio.`
+    );
+  }
+
   const separateCanvases = config.outputMode !== 'single';
   const blockHeightMm = LABEL_MARGIN_TOP_MM + config.gridHeightMm;
 
@@ -310,7 +322,9 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
       if (zKind !== undefined && group.zValue !== undefined) {
         values[VALUE_KEYS[zKind].key] = group.zValue;
       }
-      if (bitmap !== undefined) addBitmapSettings(values, config.bitmapMode);
+      if (bitmap !== undefined && writesDotSettings) {
+        addBitmapSettings(values, config.bitmapMode);
+      }
       const processing = {
         processingType: mapping.processingType,
         values,

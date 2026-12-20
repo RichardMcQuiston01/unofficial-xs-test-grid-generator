@@ -28,6 +28,8 @@ export interface MachineCapability {
   readonly lasers: readonly LaserCapability[];
   /** Value ranges xTool Studio accepts on this machine, where known. */
   readonly axisRanges?: AxisRanges;
+  /** Settings xTool Studio has no control for on this machine. */
+  readonly unsupportedAxes?: readonly AxisKind[];
 }
 
 export interface AxisDefinition {
@@ -110,7 +112,13 @@ export const MACHINE_CAPABILITIES: readonly MachineCapability[] = [
     ],
   },
   // Machines the writer supports where the spec does not list lasers.
-  { name: 'P2S', lasers: [], axisRanges: { speed: { min: 1, max: 600 } } },
+  {
+    name: 'P2S',
+    lasers: [],
+    axisRanges: { speed: { min: 1, max: 600 } },
+    // Bitmaps on the P2S only have power and speed controls.
+    unsupportedAxes: ['dotDuration', 'dpi'],
+  },
   { name: 'S1', lasers: [] },
   { name: 'M2', lasers: [] },
   { name: 'M1 Ultra', lasers: [] },
@@ -216,15 +224,19 @@ export function findLaser(
 /**
  * Axes allowed for a process. Frequency is dropped when a laser is chosen and
  * its kind has no frequency control. With no laser chosen, frequency stays
- * allowed because the machine may have a frequency-capable laser.
+ * allowed because the machine may have a frequency-capable laser. Settings
+ * the machine has no control for are dropped too.
  */
 export function allowedAxes(
   processType: ProcessType,
-  laserKind?: LaserKind
+  laserKind?: LaserKind,
+  machine?: MachineCapability
 ): readonly AxisKind[] {
-  const axes = PROCESS_AXES[processType];
-  if (laserKind === undefined || FREQUENCY_LASER_KINDS.has(laserKind)) {
-    return axes;
-  }
-  return axes.filter((kind) => kind !== 'frequency');
+  const unsupported = machine?.unsupportedAxes ?? [];
+  const keepsFrequency =
+    laserKind === undefined || FREQUENCY_LASER_KINDS.has(laserKind);
+  return PROCESS_AXES[processType].filter(
+    (kind) =>
+      !unsupported.includes(kind) && (keepsFrequency || kind !== 'frequency')
+  );
 }
