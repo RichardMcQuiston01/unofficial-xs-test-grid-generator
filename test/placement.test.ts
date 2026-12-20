@@ -299,3 +299,40 @@ describe('label settings', () => {
     ]);
   });
 });
+
+describe('F2 Ultra UV speed range by process', () => {
+  const warningsFor = (
+    processType: 'score' | 'vectorEngrave' | 'cut',
+    speeds: number[]
+  ) => {
+    const result = generateTestGrid({
+      machine: 'F2 Ultra UV',
+      laser: 'UV',
+      processType,
+      shape: 'square',
+      gridWidthMm: 60,
+      gridHeightMm: 40,
+      spacingMm: 4,
+      xAxis: { kind: 'power', values: [20, 40] },
+      yAxis: { kind: 'speed', values: speeds },
+    });
+    if (!result.ok) throw new Error('expected a valid grid');
+    return result.value.warnings.join('\n');
+  };
+
+  it('uses the limit of the chosen process', () => {
+    expect(warningsFor('score', [2, 10])).not.toContain('Speed values');
+    expect(warningsFor('score', [1, 10])).toContain(
+      'Speed values 1 mm/s are outside 2-15000 mm/s'
+    );
+    expect(warningsFor('vectorEngrave', [7, 8])).toContain(
+      'Speed values 7 mm/s are outside 8-15000 mm/s'
+    );
+    expect(warningsFor('cut', [15, 16])).toContain(
+      'Speed values 15 mm/s are outside 16-15000 mm/s'
+    );
+    expect(warningsFor('cut', [16, 15001])).toContain(
+      'Speed values 15001 mm/s are outside 16-15000 mm/s'
+    );
+  });
+});

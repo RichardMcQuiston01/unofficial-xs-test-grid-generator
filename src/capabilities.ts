@@ -20,6 +20,8 @@ export interface LaserCapability {
   readonly verified: boolean;
   /** Value ranges xTool Studio accepts for this laser, where known. */
   readonly axisRanges?: AxisRanges;
+  /** Ranges that apply to one process only; these override `axisRanges`. */
+  readonly processRanges?: Partial<Record<ProcessType, AxisRanges>>;
 }
 
 export interface MachineCapability {
@@ -93,6 +95,12 @@ export const MACHINE_CAPABILITIES: readonly MachineCapability[] = [
           dotDuration: { min: 150, max: 3000 },
           dpi: { min: 1, max: 2000 },
           pass: { min: 1, max: 1000 },
+        },
+        // Speed limits differ by process. Bitmap engrave is not recorded.
+        processRanges: {
+          score: { speed: { min: 2, max: 15000 } },
+          vectorEngrave: { speed: { min: 8, max: 15000 } },
+          cut: { speed: { min: 16, max: 15000 } },
         },
       },
     ],

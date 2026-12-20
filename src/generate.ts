@@ -148,7 +148,11 @@ function warnOutOfRangeValues(plan: GridPlan, warnings: string[]): void {
   const laser =
     config.laser === undefined ? undefined : findLaser(machine, config.laser);
   // Laser ranges refine the machine's.
-  const ranges = { ...machine.axisRanges, ...laser?.axisRanges };
+  const ranges = {
+    ...machine.axisRanges,
+    ...laser?.axisRanges,
+    ...laser?.processRanges?.[config.processType],
+  };
   if (Object.keys(ranges).length === 0) return;
   const where =
     laser === undefined
