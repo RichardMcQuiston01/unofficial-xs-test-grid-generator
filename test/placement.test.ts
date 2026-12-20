@@ -76,3 +76,24 @@ describe('laser warnings', () => {
     );
   });
 });
+
+describe('frequency range warning', () => {
+  it('warns when frequency is outside the F2 Ultra UV range', () => {
+    const result = generateTestGrid({
+      machine: 'F2 Ultra UV',
+      laser: 'UV',
+      processType: 'score',
+      shape: 'circle',
+      gridWidthMm: 60,
+      gridHeightMm: 40,
+      spacingMm: 4,
+      xAxis: { kind: 'pass', values: [1, 2] },
+      yAxis: { kind: 'frequency', values: [30, 60, 200] },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.warnings.join('\n')).toContain(
+      'Frequency values 30, 200 kHz are outside 40-150 kHz'
+    );
+  });
+});

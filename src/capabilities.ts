@@ -14,6 +14,8 @@ export interface LaserCapability {
   readonly label: string;
   readonly kind: LaserKind;
   readonly verified: boolean;
+  /** Frequency range (kHz) xTool Studio accepts, when known. */
+  readonly frequencyKhz?: { readonly min: number; readonly max: number };
 }
 
 export interface MachineCapability {
@@ -72,7 +74,16 @@ export const MACHINE_CAPABILITIES: readonly MachineCapability[] = [
       laser('MOPA IR', 'MOPA IR', 'mopa'),
     ],
   },
-  { name: 'F2 Ultra UV', lasers: [laser('UV', 'UV', 'uv')] },
+  {
+    name: 'F2 Ultra UV',
+    lasers: [
+      // Range read from the frequency field in xTool Studio.
+      {
+        ...laser('UV', 'UV', 'uv', true),
+        frequencyKhz: { min: 40, max: 150 },
+      },
+    ],
+  },
   {
     name: 'F2',
     lasers: [

@@ -28,3 +28,7 @@ the file or reads the settings as intended.
 - Not yet checked: `BITMAP_ENGRAVING`, `dotDuration`, `dpi`, and `density`
   (lines per cm), and the laser for machines other than the UV one.
 - The Studio version used was not recorded; add it to new rows.
+
+- Frequency on the F2 Ultra UV: Studio's field accepts 40-150 kHz, so a 30 kHz value shows as 40. The library now warns about values outside that range.
+
+- Frequency on the F2 Ultra UV: Studio's field accepts 40-150 kHz, so a 30 kHz value shows as 40. The library now warns about values outside that range.

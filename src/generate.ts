@@ -100,6 +100,7 @@ function collectWarnings(plan: GridPlan): string[] {
       );
     }
   }
+  warnFrequencyRange(plan, warnings);
   const unvaried = ['power', 'speed'].filter(
     (kind) => !kinds.includes(kind as AxisKind)
   );
@@ -114,6 +115,32 @@ function collectWarnings(plan: GridPlan): string[] {
     );
   }
   return warnings;
+}
+
+function warnFrequencyRange(plan: GridPlan, warnings: string[]): void {
+  const { config } = plan;
+  if (config.machine === undefined || config.laser === undefined) return;
+  const range = findLaser(
+    findMachine(config.machine)!,
+    config.laser
+  )?.frequencyKhz;
+  if (range === undefined) return;
+  const values: number[] = [];
+  if (config.xAxis.kind === 'frequency') values.push(...plan.xValues);
+  if (config.yAxis.kind === 'frequency') values.push(...plan.yValues);
+  if (config.zAxis?.kind === 'frequency') {
+    for (const group of plan.groups) {
+      if (group.zValue !== undefined) values.push(group.zValue);
+    }
+  }
+  const outside = values.filter(
+    (value) => value < range.min || value > range.max
+  );
+  if (outside.length > 0) {
+    warnings.push(
+      `Frequency values ${outside.join(', ')} kHz are outside ${range.min}-${range.max} kHz, which xTool Studio allows for the ${config.laser} laser on ${config.machine}; Studio changes them to the nearest limit.`
+    );
+  }
 }
 
 function chooseLaserModule(
