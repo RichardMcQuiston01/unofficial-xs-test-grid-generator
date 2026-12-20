@@ -47,7 +47,7 @@ NPM package for generating a material test grid and exporting to xTool Studio fo
   - Speed
   - Pass
   - Frequency (UV, Fiber, MOPA only)
-  - Lines per cm (Vector Engrave Only)
+  - Lines per cm (Vector Engrave, and Bitmap Engrave on machines that use it, such as the P2S)
   - Dot Duration (Bitmap Engrave Only)
   - DPI (Bitmap Engrave Only)
 
@@ -130,7 +130,7 @@ Without `zAxis`, every mode gives one canvas. The result reports `canvasCount`. 
 ## Known Limitations
 
 - Only `.xs` output. There is no `.xcs` export.
-- Checked in xTool Studio so far: cut and score grids with power, speed, pass and frequency (on the F2 Ultra UV). The bitmap file layout and settings match a file saved by xTool Studio, but a generated bitmap grid has not been re-checked yet. Lines per cm is not confirmed. The result's `warnings` list says which ones apply to your grid.
+- Checked in xTool Studio so far: cut and score grids with power, speed, pass and frequency (on the F2 Ultra UV). Bitmap grids on the F2 Ultra UV (grayscale, power range, DPI) also open correctly. The P2S file layout was read from a file saved by Studio, but a generated P2S grid has not been opened yet. The result's `warnings` list says which ones apply to your grid.
 - xTool Studio may change a value that is outside what the laser allows. For example, a frequency of 30 kHz showed as 40 kHz on the F2 Ultra UV. Check the values in Studio.
 - Laser selection is only written to the file for the X1 Fiber 30W, MOPA 60W and UV 5W modules. For other lasers, choose the laser in xTool Studio.
 - Settings that are not on an axis (for example speed, when you test power and pass) are not written. Set them in xTool Studio.

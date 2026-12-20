@@ -199,24 +199,44 @@ describe('P2S bitmap axes', () => {
     expect(result.errors[0]?.code).toBe('axis_not_allowed');
   });
 
-  it('accepts power x speed and writes only those settings', () => {
+  it('uses lines per cm and the Jarvis profile Studio saves for the P2S', () => {
     const result = generateTestGrid({
       ...base,
       xAxis: { kind: 'power', values: [20, 40] },
-      yAxis: { kind: 'speed', values: [100, 200] },
+      yAxis: { kind: 'linesPerCm', values: [100, 300] },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.warnings.join('\n')).toContain(
-      'Bitmap settings for the P2S have not been checked'
-    );
+    expect(result.value.warnings.join('\n')).not.toContain('unverified');
     const files = unzipSync(result.value.bytes);
-    const profiles = JSON.parse(strFromU8(files['profiles.json']!)).profiles;
-    for (const profile of Object.values<{ values: Record<string, unknown> }>(
-      profiles
-    )) {
-      expect(profile.values.bitmapMode).toBeUndefined();
+    const profiles = Object.values<{ values: Record<string, unknown> }>(
+      JSON.parse(strFromU8(files['profiles.json']!)).profiles
+    );
+    expect(profiles).toHaveLength(4);
+    for (const { values } of profiles) {
+      expect(values.bitmapMode).toBe('Jarvis');
+      expect(values.bitmapScanMode).toBe('zMode');
+      expect([100, 300]).toContain(values.density);
+      expect(values.powerMinMaxRange).toBeUndefined();
+      expect(values.dotDuration).toBeUndefined();
     }
+  });
+
+  it('rejects frequency on the P2S and lines per cm on the F2 Ultra UV', () => {
+    const p2s = generateTestGrid({
+      ...base,
+      xAxis: { kind: 'power', values: [20] },
+      yAxis: { kind: 'frequency', values: [40] },
+    });
+    expect(p2s.ok).toBe(false);
+    const uv = generateTestGrid({
+      ...base,
+      machine: 'F2 Ultra UV',
+      laser: 'UV',
+      xAxis: { kind: 'power', values: [20] },
+      yAxis: { kind: 'linesPerCm', values: [100] },
+    });
+    expect(uv.ok).toBe(false);
   });
 });
 

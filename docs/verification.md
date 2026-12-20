@@ -23,6 +23,10 @@ the file or reads the settings as intended.
   - Grayscale mode has a power range (`powerMinMaxRange`, 1 up to the power value); Jarvis mode has a single power value.
   - Images are files under `resources/` (named by SHA-256 of the file, with a `.meta.json`), and a BITMAP display points to one with `resourcePath`, `format` and `customData.from.xtool_trace_id`. Its `url` and `currentUrl` are empty.
 
+- From a P2S `.xs` saved by Studio (score, engrave, cut and an image):
+  - Profiles: `VECTOR_ENGRAVING` (score), `FILL_VECTOR_ENGRAVING` (engrave, has `density`), `VECTOR_CUTTING`, `BITMAP_ENGRAVING`.
+  - The P2S has no frequency. Its image profile has `bitmapMode` (`Jarvis`), `density` (lines per cm), `bitmapScanMode`, `imageCorrection`, `power`, `speed`, `repeat`, and no DPI or dot duration.
+
 ## Open
 
 - Frequency 30 kHz showed as 40 kHz on the F2 Ultra UV. The file contains 30
@@ -30,7 +34,7 @@ the file or reads the settings as intended.
   minimum. Confirm by typing 30 into Studio's frequency field.
 - An orange "Modify parameters" warning appeared on the first settings entry.
   Cause not yet known. It may be because power was not set.
-- Not yet checked: `density` (lines per cm), and the laser for machines other than the UV one.
+- Not yet checked: a generated P2S grid, and the laser for machines other than the UV one.
 - The Studio version used was not recorded; add it to new rows.
 
 - Frequency on the F2 Ultra UV: Studio's field accepts 40-150 kHz, so a 30 kHz value shows as 40. The library now warns about values outside that range.

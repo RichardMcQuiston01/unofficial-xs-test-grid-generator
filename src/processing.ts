@@ -39,7 +39,7 @@ export const VALUE_KEYS: Readonly<Record<AxisKind, ValueKey>> = {
   speed: { key: 'speed', verified: true },
   pass: { key: 'repeat', verified: true },
   frequency: { key: 'frequency', verified: true },
-  linesPerCm: { key: 'density', verified: false },
+  linesPerCm: { key: 'density', verified: true },
   dotDuration: { key: 'dotDuration', verified: true },
   dpi: { key: 'dpi', verified: true },
 };

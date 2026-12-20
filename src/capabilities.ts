@@ -30,8 +30,8 @@ export interface MachineCapability {
   readonly lasers: readonly LaserCapability[];
   /** Value ranges xTool Studio accepts on this machine, where known. */
   readonly axisRanges?: AxisRanges;
-  /** Settings xTool Studio has no control for on this machine. */
-  readonly unsupportedAxes?: readonly AxisKind[];
+  /** Settings xTool Studio has no control for on this machine, by process. */
+  readonly unsupportedAxes?: Partial<Record<ProcessType, readonly AxisKind[]>>;
 }
 
 export interface AxisDefinition {
@@ -86,6 +86,8 @@ export const MACHINE_CAPABILITIES: readonly MachineCapability[] = [
   },
   {
     name: 'F2 Ultra UV',
+    // Images use DPI and dot duration here, not lines per cm.
+    unsupportedAxes: { bitmapEngrave: ['linesPerCm'] },
     lasers: [
       // Range read from the frequency field in xTool Studio.
       {
@@ -124,8 +126,14 @@ export const MACHINE_CAPABILITIES: readonly MachineCapability[] = [
     name: 'P2S',
     lasers: [],
     axisRanges: { speed: { min: 1, max: 600 } },
-    // Bitmaps on the P2S only have power and speed controls.
-    unsupportedAxes: ['dotDuration', 'dpi'],
+    // Read from a P2S file saved by Studio: no frequency, and images use
+    // lines per cm instead of DPI and dot duration.
+    unsupportedAxes: {
+      vectorEngrave: ['frequency'],
+      score: ['frequency'],
+      cut: ['frequency'],
+      bitmapEngrave: ['frequency', 'dotDuration', 'dpi'],
+    },
   },
   { name: 'S1', lasers: [] },
   { name: 'M2', lasers: [] },
@@ -207,6 +215,7 @@ export const PROCESS_AXES: Readonly<Record<ProcessType, readonly AxisKind[]>> =
       'speed',
       'pass',
       'frequency',
+      'linesPerCm',
       'dotDuration',
       'dpi',
     ],
@@ -240,7 +249,7 @@ export function allowedAxes(
   laserKind?: LaserKind,
   machine?: MachineCapability
 ): readonly AxisKind[] {
-  const unsupported = machine?.unsupportedAxes ?? [];
+  const unsupported = machine?.unsupportedAxes?.[processType] ?? [];
   const keepsFrequency =
     laserKind === undefined || FREQUENCY_LASER_KINDS.has(laserKind);
   return PROCESS_AXES[processType].filter(

@@ -116,7 +116,7 @@ describe('third axis', () => {
     }
   });
 
-  it('warns about an unverified third-axis key and counts z as set', () => {
+  it('counts a lines-per-cm third axis as set', () => {
     const { result } = generate({
       ...base,
       processType: 'vectorEngrave',
@@ -125,7 +125,7 @@ describe('third axis', () => {
       zAxis: { kind: 'linesPerCm', values: [100, 200] },
     });
     const text = result.warnings.join('\n');
-    expect(text).toContain('Lines per cm ("density") is unverified');
+    expect(text).not.toContain('unverified');
     expect(text).not.toContain('not on an axis');
   });
 

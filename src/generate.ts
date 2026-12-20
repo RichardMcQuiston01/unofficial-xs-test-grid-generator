@@ -129,14 +129,21 @@ function collectWarnings(plan: GridPlan): string[] {
  */
 function addBitmapSettings(
   values: Record<string, number | string | boolean | number[]>,
-  bitmapMode: 'grayscale' | 'jarvis' = 'grayscale'
+  bitmapMode: 'grayscale' | 'jarvis' | undefined,
+  usesDotSettings: boolean
 ): void {
   values.imageCorrection = false;
-  values.bitmapMode = bitmapMode === 'jarvis' ? 'Jarvis' : 'grayscale';
   values.bitmapScanMode = 'zMode';
+  if (!usesDotSettings) {
+    // Lines-per-cm machines (P2S): Studio's own file used Jarvis.
+    values.bitmapMode = bitmapMode === 'grayscale' ? 'grayscale' : 'Jarvis';
+    return;
+  }
+  const grayscale = bitmapMode !== 'jarvis';
+  values.bitmapMode = grayscale ? 'grayscale' : 'Jarvis';
   values.bitmapEngraveMode = 'dot';
   const power = values.power;
-  if (bitmapMode === 'grayscale' && typeof power === 'number') {
+  if (grayscale && typeof power === 'number') {
     values.powerMinMaxRange = [Math.min(1, power), power];
   }
 }
@@ -279,15 +286,21 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     };
   }
 
-  // Machines without dot duration (the P2S) have a different bitmap profile
-  // that has not been checked, so only the axis values are written.
-  const writesDotSettings = !(
+  // Machines without dot duration (the P2S) engrave images by lines per cm
+  // and have no dot engrave or power range settings.
+  const usesDotSettings = !(
     config.machine !== undefined &&
-    findMachine(config.machine)?.unsupportedAxes?.includes('dotDuration')
+    findMachine(config.machine)?.unsupportedAxes?.bitmapEngrave?.includes(
+      'dotDuration'
+    )
   );
-  if (bitmap !== undefined && !writesDotSettings) {
+  if (
+    bitmap !== undefined &&
+    !usesDotSettings &&
+    config.bitmapMode === 'grayscale'
+  ) {
     warnings.push(
-      `Bitmap settings for the ${config.machine} have not been checked; only the values on your axes are written. Set the rest in xTool Studio.`
+      `Grayscale bitmap mode on the ${config.machine} has not been checked in xTool Studio; the file it was checked against used Jarvis.`
     );
   }
 
@@ -343,8 +356,8 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
       if (zKind !== undefined && group.zValue !== undefined) {
         values[VALUE_KEYS[zKind].key] = group.zValue;
       }
-      if (bitmap !== undefined && writesDotSettings) {
-        addBitmapSettings(values, config.bitmapMode);
+      if (bitmap !== undefined) {
+        addBitmapSettings(values, config.bitmapMode, usesDotSettings);
       }
       const processing = {
         processingType: mapping.processingType,
