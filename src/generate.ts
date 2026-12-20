@@ -138,12 +138,17 @@ function addBitmapSettings(
 
 function warnOutOfRangeValues(plan: GridPlan, warnings: string[]): void {
   const { config } = plan;
-  if (config.machine === undefined || config.laser === undefined) return;
-  const ranges = findLaser(
-    findMachine(config.machine)!,
-    config.laser
-  )?.axisRanges;
-  if (ranges === undefined) return;
+  if (config.machine === undefined) return;
+  const machine = findMachine(config.machine)!;
+  const laser =
+    config.laser === undefined ? undefined : findLaser(machine, config.laser);
+  // Laser ranges refine the machine's.
+  const ranges = { ...machine.axisRanges, ...laser?.axisRanges };
+  if (Object.keys(ranges).length === 0) return;
+  const where =
+    laser === undefined
+      ? `the ${config.machine}`
+      : `the ${laser.label} laser on ${config.machine}`;
   const axes: Array<[AxisKind, readonly number[]]> = [
     [config.xAxis.kind, plan.xValues],
     [config.yAxis.kind, plan.yValues],
@@ -166,7 +171,7 @@ function warnOutOfRangeValues(plan: GridPlan, warnings: string[]): void {
     const { label, unit } = AXIS_DEFINITIONS[kind];
     const unitText = unit === '' ? '' : ` ${unit}`;
     warnings.push(
-      `${label} values ${outside.join(', ')}${unitText} are outside ${range.min}-${range.max}${unitText}, which xTool Studio allows for the ${config.laser} laser on ${config.machine}; Studio changes them to the nearest limit.`
+      `${label} values ${outside.join(', ')}${unitText} are outside ${range.min}-${range.max}${unitText}, which xTool Studio allows for ${where}; Studio changes them to the nearest limit.`
     );
   }
 }

@@ -158,3 +158,23 @@ describe('pass range warning', () => {
     );
   });
 });
+
+describe('machine range warning', () => {
+  it('warns when speed is above 600 on the P2S, with no laser chosen', () => {
+    const result = generateTestGrid({
+      machine: 'P2S',
+      processType: 'cut',
+      shape: 'square',
+      gridWidthMm: 60,
+      gridHeightMm: 40,
+      spacingMm: 4,
+      xAxis: { kind: 'power', values: [20, 40] },
+      yAxis: { kind: 'speed', values: [100, 700] },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.warnings.join('\n')).toContain(
+      'Speed values 700 mm/s are outside 1-600 mm/s, which xTool Studio allows for the P2S'
+    );
+  });
+});

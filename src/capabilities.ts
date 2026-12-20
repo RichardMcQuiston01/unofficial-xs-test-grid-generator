@@ -9,21 +9,25 @@ import type { AxisKind, ProcessType } from './types.js';
 export type LaserKind =
   'co2' | 'diode' | 'blue' | 'ir' | 'fiber' | 'uv' | 'mopa';
 
+export type AxisRanges = Partial<
+  Record<AxisKind, { readonly min: number; readonly max: number }>
+>;
+
 export interface LaserCapability {
   readonly id: string;
   readonly label: string;
   readonly kind: LaserKind;
   readonly verified: boolean;
   /** Value ranges xTool Studio accepts for this laser, where known. */
-  readonly axisRanges?: Partial<
-    Record<AxisKind, { readonly min: number; readonly max: number }>
-  >;
+  readonly axisRanges?: AxisRanges;
 }
 
 export interface MachineCapability {
   readonly name: string;
   /** Empty when the library cannot choose a laser for this machine. */
   readonly lasers: readonly LaserCapability[];
+  /** Value ranges xTool Studio accepts on this machine, where known. */
+  readonly axisRanges?: AxisRanges;
 }
 
 export interface AxisDefinition {
@@ -106,7 +110,7 @@ export const MACHINE_CAPABILITIES: readonly MachineCapability[] = [
     ],
   },
   // Machines the writer supports where the spec does not list lasers.
-  { name: 'P2S', lasers: [] },
+  { name: 'P2S', lasers: [], axisRanges: { speed: { min: 1, max: 600 } } },
   { name: 'S1', lasers: [] },
   { name: 'M2', lasers: [] },
   { name: 'M1 Ultra', lasers: [] },
