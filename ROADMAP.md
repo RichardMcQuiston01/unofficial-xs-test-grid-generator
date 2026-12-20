@@ -120,10 +120,10 @@ Output of this milestone: `docs/writer-notes.md` plus a capability matrix
       tree-shakeable exports (`sideEffects: false`).
 - [x] README: Getting Started filled in, disclaimer, trademark notice and
       known limitations.
-- [ ] Verify on real xTool Studio and hardware: fill `docs/verification.md`
-      and replace every unverified key in `docs/writer-notes.md`.
-- [ ] Release 1.0.0 when the API is stable and verified on real hardware
-      (tag on `main`; see Release process).
+- [x] Verify in xTool Studio: `docs/verification.md` is filled in and every
+      setting key is confirmed. Real hardware runs are still not done.
+- [ ] Release 1.0.0 (version and changelog are in the release PR; tag on
+      `main` after it is promoted; see Release process).
 
 ### M6: Web UI (optional)
 

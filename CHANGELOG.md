@@ -6,28 +6,49 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
-### Fixed
+## [1.0.0] - 2026-12-20
 
-- Bitmap images now show in xTool Studio: they are stored as files under `resources/` instead of data URLs, one file per unique image.
+First release. Builds material test grids and exports them as xTool Studio
+`.xs` files. The generated values are test ranges you choose; they are not
+recommended settings. Unofficial project, not affiliated with xTool or
+Makeblock.
 
 ### Added
 
-- `fixed` option: constant values for settings that are not on an axis (for example power and speed). They are validated, checked against the machine's ranges, and written to every cell.
-- Lines per cm axis for bitmap engrave on machines that use it (P2S); the P2S now writes the Jarvis image profile Studio saves and rejects frequency. Unsupported settings are now listed per process, and the F2 Ultra UV rejects lines per cm for images.
-- `labelSettings` option: gives the text labels Engrave (default) or Score settings so they are an Engrave or Score element in xTool Studio. Without it the result warns that the labels have no settings.
-- Machines can list settings Studio has no control for; the P2S rejects dot duration and DPI axes for bitmaps.
-- `bitmapMode` option (`grayscale` or `jarvis`) and the bitmap settings Studio stores (`bitmapScanMode`, `bitmapEngraveMode`, `powerMinMaxRange`).
-- Warning when a frequency (40-150 kHz) dot duration (150-3000 us) DPI (1-2000) or pass (1-1000) value, speed (1-600 mm/s) on the P2S, and speed by process on the F2 Ultra UV (score 2-15000, engrave 8-15000, cut 16-15000 mm/s) is outside the range xTool Studio accepts on the F2 Ultra UV.
-- Project scaffold: TypeScript, tsup (ESM + CJS + types), vitest, ESLint, Prettier.
-- Core model: `GridConfig` types, capability matrix (`src/capabilities.ts`), axis expansion, cell layout and `planGrid` validation returning `Result`.
-- `generateTestGrid`: single two-axis vector engrave, score and cut grids exported as `.xs` (shapes: square, circle, star, X), with axis labels, per-cell processing profiles, X1 laser module and material selection, and warnings for unverified settings.
-- Bitmap engrave grids: built-in generated test image or a user PNG (`image`), one bitmap per cell, power/speed/pass/frequency/dot duration/DPI axes.
-- Third axis (`zAxis`): one grid per value, titled with its value, and `outputMode` (`single`, `perGroup`, `perGrid`) to choose one canvas for all grids or one canvas per grid. `canvasCount` on the result. 2000-cell cap across all grids.
-- Typed errors: every failure is a `GridError` (`code`, `message`, optional `field`); `errorMessages` joins them. (Breaking while unreleased: errors were strings.)
-- Plan warnings for very large grids and small cells, passed through to `generateTestGrid`.
-- `AXIS_PRESETS`: generic power and pass ranges.
-- `API.md`, README known limitations and non-affiliation notices, `sideEffects: false` for tree shaking.
-- Labels and grids now sit inside a 5 mm border, so xTool Studio does not place them over the canvas edge. Label font sizes are written in points, as the xcs-writer expects.
-- Confirmed in xTool Studio: score process type and the `repeat` (pass) and `frequency` keys; their warnings are removed.
-- No "choose the laser" warning for machines with a single laser.
-- CI workflow and tag-triggered NPM publish workflow.
+- `generateTestGrid` and `planGrid`: two-axis grids with an optional third axis
+  (`zAxis`), returning a `Result` the caller checks. Shapes: square, circle,
+  star, X. Output modes `single`, `perGroup` and `perGrid`; `canvasCount` on
+  the result. Limits: 100 values per axis and 2000 cells in total.
+- Process types: vector engrave, score, cut and bitmap engrave (built-in test
+  image or your own PNG through `image`; `bitmapMode` `grayscale` or `jarvis`).
+- Axes: power, speed, pass, frequency, lines per cm, dot duration and DPI, as
+  a range or a list, limited by what each process, machine and laser supports
+  (`src/capabilities.ts`).
+- `fixed`: constant values for settings that are not on an axis.
+- `labelSettings`: gives the labels Engrave (default) or Score settings so they
+  are elements in xTool Studio.
+- Warnings, returned with the result: large grids, small cells, settings not
+  written to the file, and values outside the ranges xTool Studio accepts.
+  Ranges are recorded for the F2 Ultra UV (frequency 40-150 kHz, dot duration
+  150-3000 us, DPI 1-2000, pass 1-1000, speed by process) and the P2S (speed
+  1-600 mm/s).
+- Machines list settings Studio has no control for, by process. The P2S has no
+  frequency and uses lines per cm, not DPI and dot duration, for images; the F2
+  Ultra UV rejects lines per cm for images.
+- Typed errors: every failure is a `GridError` with a `code`, a `message` that
+  says what was wrong and what is allowed, and an optional `field`;
+  `errorMessages` joins them.
+- `AXIS_PRESETS` (generic power and pass ranges), `API.md`, and
+  non-affiliation notices.
+- ESM and CJS builds with types, `sideEffects: false`, a CI workflow and a
+  tag-triggered NPM publish workflow.
+
+### Checked in xTool Studio
+
+Files from this version were opened in xTool Studio. On the F2 Ultra UV: cut,
+score, and grayscale bitmaps with a third axis. On the P2S: vector engrave and
+bitmap. Settings, labels and images matched what the file says, and Studio
+changed values outside its ranges as the warnings say. A Jarvis bitmap file on
+the F2 Ultra UV opens, but its settings were not recorded. Other machines and
+lasers are not checked, and nothing has been run on real hardware. See
+`docs/verification.md`.
