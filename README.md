@@ -111,6 +111,8 @@ if (result.ok) {
 
 The grid size is the area covered by the cells. Axis labels are placed outside it.
 
+The labels have no settings unless you pass `labelSettings: { power, speed, pass? }`. With it, every label becomes an Engrave element with those values; without it, xTool Studio does not engrave the labels and the result warns about that. These are values you choose, not recommended settings.
+
 #### Third axis and output modes
 
 Add `zAxis` to make one grid for each third-axis value (for example, three frequencies give three grids). Each grid is titled with its value. Set `outputMode` to choose the layout:

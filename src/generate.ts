@@ -101,6 +101,11 @@ function collectWarnings(plan: GridPlan): string[] {
     }
   }
   warnOutOfRangeValues(plan, warnings);
+  if (config.labelSettings === undefined) {
+    warnings.push(
+      'The labels have no settings, so xTool Studio will not engrave them. Pass labelSettings to make them an Engrave element, or set them in xTool Studio.'
+    );
+  }
   const unvaried = ['power', 'speed'].filter(
     (kind) => !kinds.includes(kind as AxisKind)
   );
@@ -219,6 +224,17 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
   );
 
   const font = loadDefaultFont();
+  const labelProcessing =
+    config.labelSettings === undefined
+      ? undefined
+      : {
+          processingType: PROCESS_MAPPINGS.vectorEngrave.processingType,
+          values: {
+            power: config.labelSettings.power,
+            speed: config.labelSettings.speed,
+            repeat: config.labelSettings.pass ?? 1,
+          },
+        };
   const addLabel = (
     text: string,
     x: number,
@@ -236,6 +252,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
       // The writer's fontSize is in points; ours is the em size in mm.
       fontSize: fontSizePoints(size),
       layout: textLayout,
+      ...(labelProcessing === undefined ? {} : { processing: labelProcessing }),
     });
   };
 

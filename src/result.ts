@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'invalid_output_mode'
   | 'invalid_image'
   | 'image_not_applicable'
+  | 'invalid_label_settings'
   | 'invalid_axis_kind'
   | 'duplicate_axis'
   | 'axis_not_allowed'

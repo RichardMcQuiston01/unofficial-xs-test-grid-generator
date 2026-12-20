@@ -75,6 +75,36 @@ export function planGrid(config: GridConfig): Result<GridPlan> {
       if (!size.ok) errors.push(...size.errors);
     }
   }
+  if (config.labelSettings !== undefined) {
+    const { power, speed, pass = 1 } = config.labelSettings;
+    if (!(power > 0 && power <= 100)) {
+      errors.push(
+        gridError(
+          'invalid_label_settings',
+          `Label power must be above 0 and at most 100 (got ${String(power)}).`,
+          'labelSettings'
+        )
+      );
+    }
+    if (!(speed > 0)) {
+      errors.push(
+        gridError(
+          'invalid_label_settings',
+          `Label speed must be above 0 (got ${String(speed)}).`,
+          'labelSettings'
+        )
+      );
+    }
+    if (!Number.isInteger(pass) || pass < 1) {
+      errors.push(
+        gridError(
+          'invalid_label_settings',
+          `Label pass must be a whole number of at least 1 (got ${String(pass)}).`,
+          'labelSettings'
+        )
+      );
+    }
+  }
   const processSupported = config.processType in PROCESS_AXES;
   if (!processSupported) {
     errors.push(

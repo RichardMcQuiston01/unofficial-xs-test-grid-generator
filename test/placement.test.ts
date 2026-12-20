@@ -219,3 +219,83 @@ describe('P2S bitmap axes', () => {
     }
   });
 });
+
+describe('label settings', () => {
+  const base: GridConfig = {
+    machine: 'F2 Ultra UV',
+    laser: 'UV',
+    processType: 'cut',
+    shape: 'square',
+    gridWidthMm: 60,
+    gridHeightMm: 40,
+    spacingMm: 4,
+    xAxis: { kind: 'power', values: [20, 40] },
+    yAxis: { kind: 'speed', values: [100, 200] },
+  };
+
+  function textDisplays(result: { bytes: Uint8Array }) {
+    const files = unzipSync(result.bytes);
+    const path = Object.keys(files).find((name) =>
+      name.endsWith('displays-0.json')
+    )!;
+    return JSON.parse(strFromU8(files[path]!)).displays.filter(
+      (d: { type: string }) => d.type === 'TEXT'
+    );
+  }
+
+  it('warns that labels have no settings by default', () => {
+    const result = generateTestGrid(base);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.warnings.join('\n')).toContain(
+      'The labels have no settings'
+    );
+  });
+
+  it('binds every label to an engrave profile when labelSettings is set', () => {
+    const result = generateTestGrid({
+      ...base,
+      labelSettings: { power: 15, speed: 300 },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.warnings.join('\n')).not.toContain(
+      'The labels have no settings'
+    );
+    const files = unzipSync(result.value.bytes);
+    const profiles = Object.values<{
+      processingType: string;
+      values: Record<string, unknown>;
+    }>(JSON.parse(strFromU8(files['profiles.json']!)).profiles);
+    expect(
+      profiles.some(
+        (profile) =>
+          profile.processingType === 'FILL_VECTOR_ENGRAVING' &&
+          profile.values.power === 15 &&
+          profile.values.speed === 300 &&
+          profile.values.repeat === 1
+      )
+    ).toBe(true);
+    const device = Object.entries(files).find(([name]) =>
+      name.startsWith('devices/')
+    )!;
+    const bindings = JSON.stringify(JSON.parse(strFromU8(device[1])));
+    for (const display of textDisplays(result.value)) {
+      expect(bindings).toContain(display.id);
+    }
+  });
+
+  it('rejects invalid label settings', () => {
+    const result = generateTestGrid({
+      ...base,
+      labelSettings: { power: 150, speed: 0, pass: 0 },
+    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.map((error) => error.code)).toEqual([
+      'invalid_label_settings',
+      'invalid_label_settings',
+      'invalid_label_settings',
+    ]);
+  });
+});

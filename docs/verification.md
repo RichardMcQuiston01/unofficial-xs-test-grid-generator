@@ -36,3 +36,5 @@ the file or reads the settings as intended.
 - Frequency on the F2 Ultra UV: Studio's field accepts 40-150 kHz, so a 30 kHz value shows as 40. The library now warns about values outside that range.
 
 - Frequency on the F2 Ultra UV: Studio's field accepts 40-150 kHz, so a 30 kHz value shows as 40. The library now warns about values outside that range.
+
+- Labels had no settings in Studio (not Engrave, Cut or Score). `labelSettings` now binds them to `FILL_VECTOR_ENGRAVING`; whether Studio shows them as Engrave elements is not yet checked.

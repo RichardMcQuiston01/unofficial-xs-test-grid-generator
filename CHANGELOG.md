@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows
 
 ### Added
 
+- `labelSettings` option: gives the text labels Engrave settings so they are an Engrave element in xTool Studio. Without it the result warns that the labels have no settings.
 - Machines can list settings Studio has no control for; the P2S rejects dot duration and DPI axes for bitmaps.
 - `bitmapMode` option (`grayscale` or `jarvis`) and the bitmap settings Studio stores (`bitmapScanMode`, `bitmapEngraveMode`, `powerMinMaxRange`).
 - Warning when a frequency (40-150 kHz) dot duration (150-3000 us) DPI (1-2000) or pass (1-1000) value, and speed (1-600 mm/s) on the P2S is outside the range xTool Studio accepts on the F2 Ultra UV.

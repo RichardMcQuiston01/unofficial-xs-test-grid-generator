@@ -125,7 +125,10 @@ describe('generateTestGrid', () => {
   });
 
   it('has no warnings for fully verified settings', () => {
-    expect(generate(config).result.warnings).toEqual([]);
+    expect(
+      generate({ ...config, labelSettings: { power: 10, speed: 100 } }).result
+        .warnings
+    ).toEqual([]);
   });
 
   it('does not warn about keys confirmed in xTool Studio', () => {
