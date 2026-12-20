@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows
 
 ### Added
 
+- `fixed` option: constant values for settings that are not on an axis (for example power and speed). They are validated, checked against the machine's ranges, and written to every cell.
 - Lines per cm axis for bitmap engrave on machines that use it (P2S); the P2S now writes the Jarvis image profile Studio saves and rejects frequency. Unsupported settings are now listed per process, and the F2 Ultra UV rejects lines per cm for images.
 - `labelSettings` option: gives the text labels Engrave (default) or Score settings so they are an Engrave or Score element in xTool Studio. Without it the result warns that the labels have no settings.
 - Machines can list settings Studio has no control for; the P2S rejects dot duration and DPI axes for bitmaps.

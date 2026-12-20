@@ -107,11 +107,13 @@ function collectWarnings(plan: GridPlan): string[] {
     );
   }
   const unvaried = ['power', 'speed'].filter(
-    (kind) => !kinds.includes(kind as AxisKind)
+    (kind) =>
+      !kinds.includes(kind as AxisKind) &&
+      config.fixed?.[kind as AxisKind] === undefined
   );
   if (unvaried.length > 0) {
     warnings.push(
-      `${unvaried.join(' and ')} not on an axis, so not set by this file; set it in xTool Studio.`
+      `${unvaried.join(' and ')} not on an axis or fixed, so not set by this file; set it in xTool Studio.`
     );
   }
   if (config.machine === undefined) {
@@ -176,6 +178,9 @@ function warnOutOfRangeValues(plan: GridPlan, warnings: string[]): void {
         group.zValue === undefined ? [] : [group.zValue]
       ),
     ]);
+  }
+  for (const [kind, value] of Object.entries(config.fixed ?? {})) {
+    axes.push([kind as AxisKind, [value]]);
   }
   for (const [kind, values] of axes) {
     const range = ranges[kind];
@@ -307,6 +312,11 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
     );
   }
 
+  const fixedValues: Record<string, number> = {};
+  for (const [kind, value] of Object.entries(config.fixed ?? {})) {
+    fixedValues[VALUE_KEYS[kind as AxisKind].key] = value;
+  }
+
   const separateCanvases = config.outputMode !== 'single';
   const blockHeightMm = LABEL_MARGIN_TOP_MM + config.gridHeightMm;
 
@@ -353,6 +363,7 @@ function buildGrid(plan: GridPlan): GeneratedGrid {
 
     layout.cells.forEach((cell) => {
       const values: Record<string, number | string | boolean | number[]> = {
+        ...fixedValues,
         [VALUE_KEYS[xKind].key]: cell.xValue,
         [VALUE_KEYS[yKind].key]: cell.yValue,
       };

@@ -14,7 +14,7 @@ import {
 import { readPngSize } from './image.js';
 import { layoutGrid } from './layout.js';
 import { fail, gridError, ok, type GridError, type Result } from './result.js';
-import type { AxisSpec, GridConfig, GridPlan } from './types.js';
+import type { AxisKind, AxisSpec, GridConfig, GridPlan } from './types.js';
 
 /** Upper bound on cells across all grids, to keep files and runs sane. */
 export const MAX_TOTAL_CELLS = 2000;
@@ -220,6 +220,57 @@ export function planGrid(config: GridConfig): Result<GridPlan> {
             'axes'
           )
         );
+      }
+    }
+  }
+
+  if (config.fixed !== undefined) {
+    const allowed = processSupported
+      ? allowedAxes(
+          config.processType,
+          laserKind,
+          config.machine === undefined ? undefined : findMachine(config.machine)
+        )
+      : [];
+    for (const [kind, value] of Object.entries(config.fixed)) {
+      const field = `fixed.${kind}`;
+      if (!(kind in AXIS_DEFINITIONS)) {
+        errors.push(
+          gridError(
+            'invalid_fixed_settings',
+            `Fixed setting "${kind}" is not supported. Use one of: ${Object.keys(AXIS_DEFINITIONS).join(', ')}.`,
+            field
+          )
+        );
+        continue;
+      }
+      if (kinds.has(kind)) {
+        errors.push(
+          gridError(
+            'invalid_fixed_settings',
+            `"${kind}" is on an axis, so it cannot also be fixed. Remove it from fixed or from the axes.`,
+            field
+          )
+        );
+        continue;
+      }
+      if (processSupported && !allowed.includes(kind as AxisKind)) {
+        errors.push(
+          gridError(
+            'invalid_fixed_settings',
+            `"${kind}" cannot be set for ${config.processType}${config.machine === undefined ? '' : ` on ${config.machine}`}. Use one of: ${allowed.join(', ')}.`,
+            field
+          )
+        );
+        continue;
+      }
+      const checked = axisValues({ kind: kind as AxisKind, values: [value] });
+      if (!checked.ok) {
+        for (const error of checked.errors) {
+          errors.push(
+            gridError('invalid_fixed_settings', `Fixed ${error.message}`, field)
+          );
+        }
       }
     }
   }
