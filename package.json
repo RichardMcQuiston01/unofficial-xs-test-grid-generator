@@ -1,6 +1,6 @@
 {
   "name": "@richardmcquiston01/unofficial-xs-test-grid-generator",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Generate material test grids (power, speed, frequency and more) and export them as xTool Studio .xs files",
   "license": "Apache-2.0",
   "author": "Richard McQuiston <richard.mcquiston01@gmail.com>",
