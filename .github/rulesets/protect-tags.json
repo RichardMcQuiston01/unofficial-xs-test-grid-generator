@@ -3,7 +3,7 @@
   "name": "protect-tags",
   "target": "tag",
   "source_type": "Repository",
-  "source": "RichardMcQuiston01/html-to-lvgl",
+  "source": "RichardMcQuiston01/unofficial-xs-test-grid-generator",
   "enforcement": "active",
   "conditions": {
     "ref_name": {
