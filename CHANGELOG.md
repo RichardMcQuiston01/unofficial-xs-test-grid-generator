@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- CI and publish workflows use `actions/checkout@v7`, `actions/setup-node@v7`
+  and `pnpm/action-setup@v6`, which run on Node 24.
+
 ## [1.0.0] - 2026-12-20
 
 First release. Builds material test grids and exports them as xTool Studio

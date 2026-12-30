@@ -122,8 +122,8 @@ Output of this milestone: `docs/writer-notes.md` plus a capability matrix
       known limitations.
 - [x] Verify in xTool Studio: `docs/verification.md` is filled in and every
       setting key is confirmed. Real hardware runs are still not done.
-- [ ] Release 1.0.0 (version and changelog are in the release PR; tag on
-      `main` after it is promoted; see Release process).
+- [x] Release 1.0.0 (tag `v1.0.0` on `main`; published to NPM as
+      `@richardmcquiston01/unofficial-xs-test-grid-generator`).
 
 ### M6: Web UI (optional)
 
